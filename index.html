@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<!-- v21 -->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=1300087b-0876-4338-8fa7-6a003b6c826a
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ Magia & Tarefas</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:sans-serif;background:#1a1a2e;color:#e6e6fa;padding:16px;max-width:100%;margin:0 auto}
+h1{text-align:center;color:#d4af37;margin-bottom:20px}
+.card{background:rgba(30,30,50,.7);border-radius:12px;padding:16px;margin-bottom:12px;border:1px solid rgba(168,168,168,.2)}
+input,select{width:100%;padding:12px;border:2px solid rgba(168,168,168,.2);border-radius:8px;margin-bottom:10px;background:rgba(15,15,26,.5);color:white}
+button{border:none;border-radius:8px;padding:10px 14px;font-weight:bold;cursor:pointer;margin:4px 2px}
+.btn-primary{background:#4a3f6b;color:white;width:100%}
+.btn-success{background:#2f855a;color:white}
+.btn-danger{background:#9b2c2c;color:white}
+.btn-warning{background:#c9a227;color:#222}
+.btn-info{background:#2c3e50;color:white}
+.btn-outline{background:transparent;border:2px solid #d4af37;color:#d4af37}
+.hidden{display:none!important}
+.task-item{padding:12px;border-radius:8px;background:rgba(40,40,60,.5);margin-bottom:8px;border-left:4px solid #4a3f6b}
+.task-surprise{border-left-color:#c9a227;background:rgba(201,162,39,.08)}
+.task-done{border-left-color:#2f855a;opacity:.7}
+.task-missed{border-left-color:#9b2c2c;opacity:.7}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px}
+.day{text-align:center;padding:8px 4px;border-radius:6px;background:rgba(50,50,70,.4);font-size:12px;cursor:pointer}
+.day.active{background:#4a3f6b;color:white}
+.day.today{border:2px solid #d4af37}
+.sum{text-align:center;padding:16px;border-radius:12px;margin-bottom:16px}
+.sum.positive{background:rgba(47,133,90,.1);border:1px solid #2f855a}
+.sum.negative{background:rgba(155,44,44,.1);border:1px solid #9b2c2c}
+.sum-val{font-size:28px;font-weight:bold}
+.tabs{display:flex;flex-wrap:wrap;margin-bottom:16px;background:rgba(40,40,60,.5);border-radius:8px;padding:4px}
+.tab{flex:1;min-width:70px;text-align:center;padding:8px;border-radius:6px;cursor:pointer;font-size:14px}
+.tab.active{background:#4a3f6b}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:12px;margin:2px 4px}
+.tag-val{background:rgba(212,175,55,.2);color:#e6c250}
+.tag-pen{background:rgba(155,44,44,.2);color:#e08080}
+#relatorioImpressao{display:none}
+@media print{
+@page{size:A4;margin:15mm}
+body{background:#fff!important;color:#111!important;padding:0}
+body>*{display:none!important}
+#relatorioImpressao{display:block!important;color:#111}
+.imp-cabecalho{display:flex;align-items:center;gap:14px;background:#2d1b4e;color:#fff;padding:18px 20px;border-radius:10px;margin-bottom:20px}
+.imp-cabecalho img{width:64px;height:64px;border-radius:12px;object-fit:cover}
+.imp-cabecalho h1{font-size:22px;color:#e6c250;margin:0;letter-spacing:1px}
+.imp-cabecalho p{font-size:15px;margin-top:4px}
+.imp-pessoa{margin-bottom:18px}
+.imp-pessoa h2{font-size:17px;margin-bottom:8px;color:#2d1b4e}
+.imp-tabela{width:100%;border-collapse:collapse;font-size:14px}
+.imp-tabela td{padding:8px 10px;border-bottom:1px solid #ddd}
+.imp-tabela td:nth-child(2){text-align:center;width:60px}
+.imp-tabela td:nth-child(3){text-align:right;width:130px;font-weight:bold}
+.imp-saldo td{background:#f7ecd0;font-size:15px}
+.imp-total{display:flex;justify-content:space-between;background:#2d1b4e;color:#fff;padding:12px 16px;border-radius:8px;font-size:17px;margin:20px 0}
+.imp-total b{color:#e6c250}
+.imp-assinaturas{display:flex;gap:30px;margin-top:44px}
+.imp-assinatura{flex:1;text-align:center}
+.imp-linha{border-top:1px solid #333;margin-bottom:6px}
+.imp-assinatura p{font-size:13px}
+.imp-rodape{text-align:center;color:#777;font-size:12px;margin-top:30px}
+}
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="card" style="max-width:400px;margin:60px auto">
+<h1>⚡ 👻 Magia & Tarefas</h1>
+<p style="text-align:center;margin-bottom:20px">Faça login para continuar</p>
+<input type="email" id="email" placeholder="📧 Seu e-mail">
+<input type="password" id="password" placeholder="🔑 Sua senha">
+<button class="btn-primary" id="loginBtn" onclick="login()">Entrar ✨</button>
+<button class="btn-outline" id="btnEsqueci" style="width:100%;margin-top:8px" onclick="esqueciSenha()">Esqueci minha senha</button>
+<div id="trocaObrigatoriaBox" class="hidden" style="margin-top:8px">
+<p style="text-align:center;margin-bottom:12px">🔑 Primeiro acesso — crie sua senha</p>
+<input type="password" id="senhaNova1" placeholder="🔑 Senha nova (mín. 6 caracteres)">
+<input type="password" id="senhaNova2" placeholder="🔑 Repita a senha nova">
+<button class="btn-primary" style="width:100%" onclick="salvarSenhaObrigatoria()">Salvar senha ✨</button>
+</div>
+<p style="text-align:center;font-size:12px;color:#999;margin-top:12px">Não tem conta? Peça ao administrador (Angelo) para criar a sua. ✨</p>
+<p id="authMsg" style="text-align:center;font-size:13px;margin-top:12px;color:#e6c250"></p>
+</div>
+
+<div id="mainScreen" class="hidden">
+<h1>⚡ 👻 Magia & Tarefas</h1>
+<p id="quemLogado" style="text-align:center;color:#e6c250;font-size:14px;margin:-8px 0 12px"></p>
+
+<div class="tabs">
+<div class="tab active" onclick="switchTab('agenda',event)">📅 Agenda</div>
+<div class="tab" id="tabNova" onclick="switchTab('cadastro',event)">➕ Nova</div>
+<div class="tab" onclick="switchTab('lista',event)">👧 Grupo</div>
+<div class="tab" onclick="switchTab('historico',event)">💰 Saldo</div>
+</div>
+
+<div id="agendaTab">
+<div class="card" style="margin-bottom:10px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<button class="btn-outline" style="padding:6px 12px" onclick="mudarMesAgenda(-1)">◀️</button>
+<b id="mesAgendaLabel">—</b>
+<button class="btn-outline" style="padding:6px 12px" onclick="mudarMesAgenda(1)">▶️</button>
+</div>
+<div id="mesGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px"></div>
+<div style="font-size:12px;color:#999;margin-top:8px;text-align:center">🟢 tudo feito &nbsp; 🟡 falta marcar &nbsp; 🔴 não feita &nbsp; • toque num dia para ver as tarefas</div>
+</div>
+<div class="week" id="weekNav"></div>
+<div id="sumBox" class="sum positive">
+<div>💰 Tesouro da Semana</div>
+<div class="sum-val" id="totalValue">R$ 0,00</div>
+</div>
+<div id="filtroMeninas" style="display:flex;gap:6px;margin:12px 0"></div>
+<div id="taskList"></div>
+</div>
+
+<div id="cadastroTab" class="hidden">
+<div class="card">
+<h3 style="margin-bottom:12px">✨ Criar Nova Tarefa</h3>
+<input type="text" id="taskTitle" placeholder="📝 Nome da tarefa">
+<div style="margin:8px 0">
+<div style="font-size:13px;color:#aaa;margin-bottom:6px">📅 Dias da semana (pode marcar vários)</div>
+<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" class="diaCheck" value="1" onchange="if(!this.checked)document.getElementById('semanaToda').checked=false"> Dom</label>
+<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" class="diaCheck" value="2" onchange="if(!this.checked)document.getElementById('semanaToda').checked=false"> Seg</label>
+<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" class="diaCheck" value="3" onchange="if(!this.checked)document.getElementById('semanaToda').checked=false"> Ter</label>
+<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" class="diaCheck" value="4" onchange="if(!this.checked)document.getElementById('semanaToda').checked=false"> Qua</label>
+<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" class="diaCheck" value="5" onchange="if(!this.checked)document.getElementById('semanaToda').checked=false"> Qui</label>
+<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" class="diaCheck" value="6" onchange="if(!this.checked)document.getElementById('semanaToda').checked=false"> Sex</label>
+<label style="display:inline-block;margin:4px 8px 4px 0"><input type="checkbox" class="diaCheck" value="7" onchange="if(!this.checked)document.getElementById('semanaToda').checked=false"> Sáb</label>
+<label style="display:block;margin:6px 0 0;color:#e6c250"><input type="checkbox" id="semanaToda" onchange="toggleSemanaToda(this.checked)"> 📅 Semana toda</label>
+<p style="font-size:12px;color:#999;margin:6px 0 0">A tarefa vale nos dias marcados, a partir de hoje — os dias já passados não contam. ✨</p>
+</div>
+<select id="taskUser">
+<option value="">👧 Responsável</option>
+</select>
+<label style="display:block;margin:8px 0"><input type="checkbox" id="isSurprise"> 🎁 Tarefa surpresa</label>
+<p style="font-size:12px;color:#e6c250;margin:2px 0 8px">Surpresa vale R$ 10,00 fixos — quem fizer, ganha ✨</p>
+<input type="number" step="0.01" id="taskValue" placeholder="💰 Valor da tarefa">
+<input type="number" step="0.01" id="taskPenalty" placeholder="⚡ Multa se não feita">
+<button class="btn-primary" id="btnSalvarTarefa" onclick="cadastrarTarefa()">Criar ✨</button>
+<button class="btn-outline hidden" id="btnCancelarEdicao" style="width:100%;margin-top:8px" onclick="cancelarEdicao()">Cancelar edição</button>
+</div>
+</div>
+
+<div id="listaTab" class="hidden">
+<div class="card">
+<h3>👧 Integrantes</h3>
+<p style="color:#999;font-size:14px;margin:8px 0">O administrador redefine a senha de quem esqueceu aqui mesmo</p>
+<div id="userList"></div>
+</div>
+<div class="card hidden" id="novaContaBox">
+<h3>✨ Nova conta</h3>
+<p style="color:#999;font-size:14px;margin:8px 0">Só o administrador cria contas. A senha inicial é a padrão e deve ser trocada no primeiro acesso.</p>
+<input type="text" id="novaContaNome" placeholder="👧 Nome">
+<input type="email" id="novaContaEmail" placeholder="📧 E-mail">
+<button class="btn-primary" style="width:100%" onclick="criarContaAdmin()">Criar conta ✨</button>
+<p id="novaContaMsg" style="text-align:center;font-size:13px;margin-top:8px;color:#e6c250"></p>
+</div>
+</div>
+
+<div id="historicoTab" class="hidden">
+<div class="card">
+<h3>💰 Saldo da semana por integrante</h3>
+<div id="saldosDetail"></div>
+</div>
+<div class="card">
+<h3>💰 Histórico</h3>
+<div id="historyDetail"></div>
+</div>
+<div class="card">
+<h3>📊 Fechamento do mês</h3>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0">
+<button class="btn-outline" style="padding:6px 12px" onclick="mudarMes(-1)">◀️</button>
+<b id="mesAtualLabel">—</b>
+<button class="btn-outline" style="padding:6px 12px" onclick="mudarMes(1)">▶️</button>
+</div>
+<div id="fechamentoDetail"></div>
+<button class="btn-primary" style="width:100%;margin-top:12px" onclick="copiarRelatorio()">📋 Copiar relatório</button>
+<button class="btn-success" style="width:100%;margin-top:8px" onclick="compartilharRelatorio()">💬 Enviar no WhatsApp</button>
+<button class="btn-outline" style="width:100%;margin-top:8px" onclick="imprimirRelatorio()">🖨️ Imprimir / salvar PDF</button>
+<p id="relatorioMsg" style="text-align:center;font-size:13px;margin-top:8px;color:#e6c250"></p>
+</div>
+<button class="btn-outline" style="width:100%;margin-top:20px" onclick="logout()">Sair 🚪</button>
+<div class="card" style="margin-top:16px">
+<h3>🔑 Trocar minha senha</h3>
+<input type="password" id="trocaSenha1" placeholder="🔑 Senha nova (mín. 6 caracteres)" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #444;background:#1a1a2e;color:#fff">
+<input type="password" id="trocaSenha2" placeholder="🔑 Repita a senha nova" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #444;background:#1a1a2e;color:#fff">
+<button class="btn-primary" style="width:100%" onclick="trocarSenha()">Salvar nova senha ✨</button>
+<p id="trocaSenhaMsg" style="text-align:center;font-size:13px;margin-top:8px;color:#e6c250"></p>
+</div>
+</div>
+
+</div>
+<div id="relatorioImpressao"></div>
+
+<script>
+// Login SIMPLES, sem biblioteca externa e sem e-mail (igual ao LocaCar):
+// os usuários ficam na tabela `usuarios` do banco, com senha padrão "magia123"
+// trocada no primeiro acesso. O acesso ao banco é por REST direto, sem CDN.
+const SUPABASE_URL = 'https://vtrmriuvcqgaezvrjaob.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_N51p-5-mduQwxqr3KVKdyw_hrsrOuzC';
+const SB_HEADERS = {apikey: SUPABASE_KEY, Authorization: 'Bearer '+SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation'};
+async function sbFetch(url, opts){
+  try{
+    const resp = await fetch(url, opts||{headers: SB_HEADERS});
+    const data = await resp.json().catch(()=>null);
+    if(!resp.ok) return {data: null, error: {message: (data&&data.message) || ('Erro '+resp.status)}};
+    return {data, error: null};
+  }catch(e){ return {data: null, error: {message: 'Sem conexão com o banco. Verifique a internet.'}}; }
+}
+// Mini-compatível com o que o código já usava: sb.from('tabela').select(...).eq(...).single() / .insert() / .update().eq()
+function sbFrom(table){
+  return {
+    select(cols){
+      cols = cols || '*';
+      const filters = []; let ord = null;
+      const builder = {
+        eq(c,v){ filters.push(c+'=eq.'+encodeURIComponent(v)); return builder; },
+        neq(c,v){ filters.push(c+'=neq.'+encodeURIComponent(v)); return builder; },
+        gte(c,v){ filters.push(c+'=gte.'+encodeURIComponent(v)); return builder; },
+        lt(c,v){ filters.push(c+'=lt.'+encodeURIComponent(v)); return builder; },
+        order(c,o){ ord = c+'.'+((o&&o.ascending===false)?'desc':'asc'); return builder; },
+        async single(){ const r = await exec(); return {data: (r.data&&r.data[0])||null, error: r.error}; },
+        then(res,rej){ return exec().then(res,rej); }
+      };
+      async function exec(){
+        let url = SUPABASE_URL+'/rest/v1/'+table+'?select='+encodeURIComponent(cols);
+        if(filters.length) url += '&'+filters.join('&');
+        if(ord) url += '&order='+ord;
+        return sbFetch(url);
+      }
+      return builder;
+    },
+    insert(rows){
+      const body = Array.isArray(rows) ? rows : [rows];
+      return sbFetch(SUPABASE_URL+'/rest/v1/'+table, {method: 'POST', headers: SB_HEADERS, body: JSON.stringify(body)});
+    },
+    update(values){
+      return { eq(c,v){
+        return sbFetch(SUPABASE_URL+'/rest/v1/'+table+'?'+c+'=eq.'+encodeURIComponent(v), {method: 'PATCH', headers: SB_HEADERS, body: JSON.stringify(values)});
+      }};
+    }
+  };
+}
+const sb = { from: sbFrom };
+const SENHA_PADRAO = 'magia123';
+// Senhas com hash SHA-256 (v21): nada de senha em texto puro no banco.
+// crypto.subtle quando existe; senão, SHA-256 puro em JS (jsdom / WebViews antigos).
+function sha256Hex(ascii){
+  ascii=unescape(encodeURIComponent(ascii));
+  function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  var mp=Math.pow,mw=mp(2,32),result='';
+  var words=[],bitLen=ascii.length*8;
+  var hash=sha256Hex.h=sha256Hex.h||[],k=sha256Hex.k=sha256Hex.k||[];
+  var pc=k.length,isComp={};
+  for(var cand=2;pc<64;cand++){
+    if(!isComp[cand]){
+      for(var i=0;i<313;i+=cand){isComp[i]=cand;}
+      hash[pc]=(mp(cand,.5)*mw)|0;
+      k[pc++]=(mp(cand,1/3)*mw)|0;
+    }
+  }
+  ascii+='\x80';
+  while(ascii.length%64-56)ascii+='\x00';
+  for(var i=0;i<ascii.length;i++){var j=ascii.charCodeAt(i);words[i>>2]|=j<<((3-i)%4)*8;}
+  words[words.length]=((bitLen/mw)|0);
+  words[words.length]=(bitLen);
+  for(var j=0;j<words.length;){
+    var w=words.slice(j,j+=16),oh=hash;
+    hash=hash.slice(0,8);
+    for(var i=0;i<64;i++){
+      var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i];
+      t1+=(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;
+    }
+    for(var i=0;i<8;i++){hash[i]=(hash[i]+oh[i])|0;}
+  }
+  for(var i=0;i<8;i++){
+    for(var j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?0:'')+b.toString(16);}
+  }
+  return result;
+}
+async function hashSenha(senha){
+  try{
+    if(window.crypto&&window.crypto.subtle&&window.crypto.subtle.digest&&window.TextEncoder){
+      const buf=await window.crypto.subtle.digest('SHA-256',new window.TextEncoder().encode(senha));
+      return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+  }catch(e){/* cai para o fallback em JS */}
+  return sha256Hex(senha);
+}
+function ehHash(s){return typeof s==='string'&&/^[0-9a-f]{64}$/.test(s);}
+
+let currentUser = null, isAdmin = false, selectedDay = null, editTaskId = null, editSerieKey = null;
+let weekDates = [], allUsers = [];
+let dataSelecionada = null, mesAgenda = null;
+const DAY_NAMES = ['','Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+
+function mostrarTrocaObrigatoria(){
+document.getElementById('email').classList.add('hidden');
+document.getElementById('password').classList.add('hidden');
+document.getElementById('loginBtn').classList.add('hidden');
+document.getElementById('btnEsqueci').classList.add('hidden');
+document.getElementById('trocaObrigatoriaBox').classList.remove('hidden');
+document.getElementById('authScreen').classList.remove('hidden');
+document.getElementById('mainScreen').classList.add('hidden');
+}
+async function salvarSenhaObrigatoria(){
+const p1=document.getElementById('senhaNova1').value;
+const p2=document.getElementById('senhaNova2').value;
+const msg=document.getElementById('authMsg');
+if(!p1||p1.length<6){msg.textContent='⚠️ A senha nova precisa ter pelo menos 6 caracteres.';return;}
+if(p1!==p2){msg.textContent='⚠️ As senhas não são iguais. Digite de novo.';return;}
+msg.textContent='Salvando...';
+const u=window._usuarioTrocaSenha;
+if(!u){msg.textContent='❌ Sessão expirada. Faça login de novo.';return;}
+const {error}=await sb.from('usuarios').update({password:await hashSenha(p1),must_change_password:false}).eq('id',u.id);
+if(error){msg.textContent='❌ Erro: '+error.message;return;}
+msg.textContent='';
+window._usuarioTrocaSenha=null;
+document.getElementById('senhaNova1').value='';
+document.getElementById('senhaNova2').value='';
+alert('Senha salva! ✅ Bem-vindo(a) ao Magia & Tarefas!');
+await carregarUsuario(u);
+}
+function mostrarLogin(){
+document.getElementById('trocaObrigatoriaBox').classList.add('hidden');
+document.getElementById('email').classList.remove('hidden');
+document.getElementById('password').classList.remove('hidden');
+document.getElementById('loginBtn').classList.remove('hidden');
+document.getElementById('btnEsqueci').classList.remove('hidden');
+document.getElementById('authScreen').classList.remove('hidden');
+document.getElementById('mainScreen').classList.add('hidden');
+}
+function esqueciSenha(){
+const msg=document.getElementById('authMsg');
+msg.textContent='Esqueceu a senha? Peça ao administrador (Angelo) para redefinir na aba Grupo. A senha volta para a padrão e você troca no primeiro acesso. 🔑';
+}
+// Criação de conta SÓ pelo admin, na aba Grupo (v21): o cadastro público
+// da tela de login foi fechado — quem acha a URL não cria mais conta.
+async function criarContaAdmin(){
+if(!isAdmin){alert('Só o administrador cria contas. ✨');return;}
+const nome=document.getElementById('novaContaNome').value.trim();
+const email=document.getElementById('novaContaEmail').value.trim();
+const msg=document.getElementById('novaContaMsg');
+if(!nome||!email){msg.textContent='⚠️ Preencha o nome e o e-mail.';return;}
+if(!email.includes('@')){msg.textContent='⚠️ Digite um e-mail válido.';return;}
+msg.textContent='Criando...';
+const {data:existe}=await sb.from('usuarios').select('id').eq('email',email);
+if(existe&&existe.length){msg.textContent='⚠️ Esse e-mail já está cadastrado.';return;}
+const {data,error}=await sb.from('usuarios').insert({name:nome,email,password:await hashSenha(SENHA_PADRAO),role:'USER',must_change_password:true,active:true});
+if(error){msg.textContent='❌ Erro: '+(error.message||'não foi possível criar a conta.');return;}
+const u=(data&&data[0])||null;
+if(!u){msg.textContent='❌ Não consegui criar a conta. Tente de novo.';return;}
+document.getElementById('novaContaNome').value='';
+document.getElementById('novaContaEmail').value='';
+msg.textContent='✅ Conta de '+nome+' criada! Senha padrão — ela troca no primeiro acesso. ✨';
+await carregarTodosUsuarios();
+}
+function salvarSessao(u){ try{ localStorage.setItem('magia_session', JSON.stringify({id:u.id})); }catch(e){} }
+function lerSessao(){ try{ return JSON.parse(localStorage.getItem('magia_session')||'null'); }catch(e){ return null; } }
+function limparSessao(){ try{ localStorage.removeItem('magia_session'); }catch(e){} }
+async function login(){
+const msg0=document.getElementById('authMsg');
+const email=document.getElementById('email').value.trim();
+const pass=document.getElementById('password').value;
+if(!email||!pass){ if(msg0) msg0.textContent='⚠️ Preencha o e-mail e a senha.'; return; }
+const btn=document.getElementById('loginBtn'); if(btn){btn.disabled=true;btn.textContent='Entrando... ✨';}
+try{
+const {data:users,error}=await sb.from('usuarios').select('*').eq('email',email).eq('active',true);
+if(error){ if(msg0) msg0.textContent='❌ Erro: '+error.message; return; }
+const u=(users||[])[0];
+if(!u){ if(msg0) msg0.textContent='❌ E-mail ou senha incorretos. Confira e tente de novo.'; return; }
+// Senha guardada como hash SHA-256 (v21). Migração transparente: se a senha
+// ainda estiver em texto puro e conferir com a digitada, grava o hash na hora.
+const hash=await hashSenha(pass);
+let ok=(u.password===hash);
+if(!ok&&!ehHash(u.password)&&u.password===pass){
+  ok=true;
+  sb.from('usuarios').update({password:hash}).eq('id',u.id).catch(()=>{});
+}
+if(!ok){ if(msg0) msg0.textContent='❌ E-mail ou senha incorretos. Confira e tente de novo.'; return; }
+salvarSessao(u);
+if(u.must_change_password){ window._usuarioTrocaSenha=u; mostrarTrocaObrigatoria(); return; }
+await carregarUsuario(u);
+}finally{ if(btn){btn.disabled=false;btn.textContent='Entrar ✨';} }
+}
+
+async function carregarUsuario(u){
+if(!u){ mostrarLogin(); return; }
+currentUser=u;isAdmin=u.role==='ADMIN';
+document.getElementById('quemLogado').textContent=(isAdmin?'⭐ ':'👧 ')+u.name+(isAdmin?' • Administrador':'');
+document.getElementById('tabNova').style.display=isAdmin?'':'none';
+if(!isAdmin)switchTab('agenda',null);
+document.getElementById('authScreen').classList.add('hidden');
+document.getElementById('mainScreen').classList.remove('hidden');
+await carregarTodosUsuarios();
+inicializarSemana();
+carregarTarefas();
+}
+
+function logout(){limparSessao();location.reload()}
+async function trocarSenha(){
+const p1=document.getElementById('trocaSenha1').value;
+const p2=document.getElementById('trocaSenha2').value;
+const msg=document.getElementById('trocaSenhaMsg');
+if(!p1||p1.length<6){msg.textContent='⚠️ A senha nova precisa ter pelo menos 6 caracteres.';return;}
+if(p1!==p2){msg.textContent='⚠️ As senhas não são iguais. Digite de novo.';return;}
+msg.textContent='Salvando...';
+const {error}=await sb.from('usuarios').update({password:await hashSenha(p1),must_change_password:false}).eq('id',currentUser.id);
+if(error){msg.textContent='❌ Erro: '+error.message;return;}
+document.getElementById('trocaSenha1').value='';
+document.getElementById('trocaSenha2').value='';
+msg.textContent='✅ Senha trocada! Use a senha nova no próximo login.';
+}
+async function redefinirSenhaUsuario(id,nome){
+if(!isAdmin)return;
+if(!confirm('Redefinir a senha de '+nome+' para a senha padrão? Ela vai trocar no primeiro acesso. 🔑'))return;
+const {error}=await sb.from('usuarios').update({password:await hashSenha(SENHA_PADRAO),must_change_password:true}).eq('id',id);
+if(error)return alert('Erro: '+error.message);
+alert('Senha de '+nome+' redefinida para a padrão. ✅');
+}
+
+async function carregarTodosUsuarios(){
+const {data}=await sb.from('usuarios').select('id,name,active').neq('role','ADMIN').order('name');
+allUsers=data||[];
+const sel=document.getElementById('taskUser');sel.innerHTML='<option value="">👧 Responsável</option>';
+allUsers.forEach(u=>sel.innerHTML+=`<option value="${u.id}">${u.name}</option>`);
+atualizarListaUsuarios();
+}
+
+function atualizarListaUsuarios(){
+const list=document.getElementById('userList');
+const nc=document.getElementById('novaContaBox');
+if(nc)nc.classList.toggle('hidden',!isAdmin);
+if(!allUsers.length){list.innerHTML='<p style="color:#999">Nenhum integrante ainda ✨</p>';return}
+list.innerHTML=allUsers.map(u=>`<p>🌟 ${u.name} ${u.active?'✅':'⏸️'}${isAdmin?` <button class="btn-warning" style="padding:4px 8px;font-size:12px" onclick="redefinirSenhaUsuario('${u.id}','${u.name}')">🔑 Redefinir senha</button>`:''}</p>`).join('');
+}
+
+function dataLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dataLocalParaData(s){ const p=String(s||'').split('-'); return new Date(Number(p[0]),Number(p[1])-1,Number(p[2])); }
+function inicializarSemana(){
+const hoje=new Date(),diaSem=hoje.getDay();
+const dom=new Date(hoje);dom.setDate(hoje.getDate()-diaSem);
+weekDates=[];const nav=document.getElementById('weekNav');nav.innerHTML='';
+for(let i=0;i<7;i++){
+const d=new Date(dom);d.setDate(dom.getDate()+i);
+const s=dataLocal(d);weekDates.push(s);
+const ehHoje=s===dataLocal(hoje);
+nav.innerHTML+=`<div class="day ${ehHoje?'today':''}" data-day="${i}" onclick="selecionarDia(${i})">${d.getDate()}<br><small>${['D','S','T','Q','Q','S','S'][i]}</small></div>`;
+}
+selecionarDia(new Date().getDay());
+dataSelecionada=dataLocal(new Date());
+renderMesAgenda();
+}
+
+function diaAtual(){return dataSelecionada||weekDates[selectedDay];}
+
+function selecionarDia(i){
+selectedDay=i;
+dataSelecionada=weekDates[i];
+document.querySelectorAll('.day').forEach((d,n)=>d.classList.toggle('active',n===i));
+carregarTarefas();
+renderMesAgenda();
+}
+
+// AGENDA MENSAL: calendário do mês com as tarefas de cada dia e o
+// status do dia (tudo feito / falta marcar / não feita). Tocar num dia
+// mostra as tarefas daquele dia abaixo, com os botões de marcar.
+function mudarMesAgenda(d){const p=(mesAgenda||dataLocal(new Date()).slice(0,7)).split('-');let a=parseInt(p[0]),m=parseInt(p[1])+d;while(m<1){m+=12;a--;}while(m>12){m-=12;a++;}mesAgenda=a+'-'+String(m).padStart(2,'0');renderMesAgenda();}
+function selecionarDiaMes(dataStr){dataSelecionada=dataStr;const idx=weekDates.indexOf(dataStr);if(idx>=0){selectedDay=idx;document.querySelectorAll('.day').forEach((el,n)=>el.classList.toggle('active',n===idx));}carregarTarefas();renderMesAgenda();}
+async function renderMesAgenda(){
+if(!mesAgenda)mesAgenda=dataLocal(new Date()).slice(0,7);
+const el=document.getElementById('mesGrid');if(!el)return;
+const [ano,mes]=mesAgenda.split('-').map(Number);
+document.getElementById('mesAgendaLabel').textContent=MESES[mes-1][0].toUpperCase()+MESES[mes-1].slice(1)+' de '+ano;
+const primeiro=new Date(ano,mes-1,1),diasNoMes=new Date(ano,mes,0).getDate();
+const iniISO=new Date(ano,mes-1,1).toISOString(),fimISO=new Date(ano,mes,1).toISOString();
+const [{data:tarefas},{data:execs}]=await Promise.all([
+sb.from('tasks').select('id,title,weekday,assigned_user_id,is_surprise,value,penalty,created_at').eq('active',true),
+sb.from('executions').select('task_id,user_id,completed,created_at').gte('created_at',iniISO).lt('created_at',fimISO).order('created_at',{ascending:true})
+]);
+const lista=(tarefas||[]);const ult={};
+(execs||[]).forEach(e=>{ult[e.task_id+'|'+diaDe(e.created_at)]=e;});
+const hojeStr=dataLocal(new Date());
+let html='';
+['D','S','T','Q','Q','S','S'].forEach(s=>{html+='<div style="text-align:center;font-size:11px;color:#888;font-weight:bold">'+s+'</div>';});
+for(let i=0;i<primeiro.getDay();i++)html+='<div></div>';
+for(let d=1;d<=diasNoMes;d++){
+const dt=new Date(ano,mes-1,d),ds=dataLocal(dt),sem=dt.getDay()+1;
+const doDia=lista.filter(t=>t.weekday===sem&&diaDe(t.created_at)<=ds);
+let feitas=0,naoFeitas=0;
+doDia.forEach(t=>{const e=ult[t.id+'|'+ds];if(e&&e.completed===true)feitas++;else if(e&&e.completed===false&&!t.is_surprise)naoFeitas++;});
+const total=doDia.length;
+let bg='#1a1a2e',borda='1px solid #333';
+if(ds===hojeStr)borda='2px solid #e6c250';
+if(dataSelecionada===ds)borda='2px solid #a855f7';
+let dot='';
+if(total>0){if(naoFeitas>0){bg='#3a1620';dot='🔴';}else if(feitas===total){bg='#12351f';dot='🟢';}else{dot='🟡';}}
+html+='<div onclick="selecionarDiaMes(\''+ds+'\')" style="text-align:center;padding:6px 2px;border-radius:8px;background:'+bg+';border:'+borda+';cursor:pointer"><div style="font-size:14px;font-weight:bold">'+d+'</div>'+(total>0?'<div style="font-size:10px;color:#bbb">'+total+' tarefa'+(total>1?'s':'')+' '+dot+'</div>':'<div style="font-size:10px;color:#555">·</div>')+'</div>';
+}
+el.innerHTML=html;
+}
+
+function switchTab(nome,ev){
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+if(ev&&ev.target)ev.target.classList.add('active');
+document.getElementById('agendaTab').classList.toggle('hidden',nome!=='agenda');
+document.getElementById('cadastroTab').classList.toggle('hidden',nome!=='cadastro');
+document.getElementById('listaTab').classList.toggle('hidden',nome!=='lista');
+document.getElementById('historicoTab').classList.toggle('hidden',nome!=='historico');
+if(nome==='historico'){carregarHistorico();carregarSaldos();carregarFechamento();}
+}
+
+function diaHojeSemana(){return new Date().getDay()+1;}
+function toggleSemanaToda(marcar){document.querySelectorAll('.diaCheck').forEach(c=>{c.checked=marcar;});}
+
+async function cadastrarTarefa(){
+if(!isAdmin){alert('Só o administrador cria tarefas. ✨');return;}
+const title=document.getElementById('taskTitle').value.trim();
+const dias=[...document.querySelectorAll('.diaCheck:checked')].map(c=>parseInt(c.value));
+const userId=document.getElementById('taskUser').value||null;
+const isSurprise=document.getElementById('isSurprise').checked;
+const value=isSurprise?VALOR_SURPRESA:parseFloat(document.getElementById('taskValue').value)||0;
+const penalty=parseFloat(document.getElementById('taskPenalty').value)||0;
+if(!title||!dias.length)return alert('Nome e pelo menos um dia são obrigatórios! ⚠️');
+if(value<0||penalty<0)return alert('Valor e multa não podem ser negativos! ⚠️');
+let error;
+if(editTaskId){
+  // EDIÇÃO EM SÉRIE (v25): a tarefa é UMA agenda com vários dias — as
+  // linhas no banco são a mesma tarefa em dias diferentes, agrupadas por
+  // (título, responsável, surpresa, valor, multa). Editar muda a série
+  // inteira: atualiza as linhas mantidas, cria as dos dias novos e
+  // desativa as dos dias desmarcados. Antes só mexia numa linha e só
+  // salvava dias[0], então mudar os dias não salvava todos.
+  const chave=editSerieKey;
+  const serie=(window._todasTarefas||[]).filter(x=>[x.title,x.assigned_user_id,x.is_surprise,x.value,x.penalty].join('|')===chave);
+  const diasSerie=serie.map(x=>x.weekday);
+  for(const row of serie){
+    if(dias.includes(row.weekday)){
+      const r=await sb.from('tasks').update({title,assigned_user_id:userId,is_surprise:isSurprise,value,penalty}).eq('id',row.id);
+      if(r.error){error=r.error;break;}
+    }else{
+      const r=await sb.from('tasks').update({active:false}).eq('id',row.id);
+      if(r.error){error=r.error;break;}
+    }
+  }
+  if(!error)for(const d of dias){
+    if(!diasSerie.includes(d)){
+      const r=await sb.from('tasks').insert({title,weekday:d,assigned_user_id:userId,is_surprise:isSurprise,value,penalty});
+      if(r.error){error=r.error;break;}
+    }
+  }
+  if(!error)alert('✅ Tarefa atualizada! "'+title+'" — '+dias.slice().sort((a,b)=>a-b).map(d=>NOMES_DIAS[d-1]).join(', ')+(dias.length>1?' ('+dias.length+' dias)':'')+'.');
+}else{
+  for(const d of dias){
+    const r=await sb.from('tasks').insert({title,weekday:d,assigned_user_id:userId,is_surprise:isSurprise,value,penalty});
+    if(r.error){error=r.error;break;}
+  }
+  if(!error)alert('✅ Agenda criada! "'+title+'" — '+dias.slice().sort((a,b)=>a-b).map(d=>NOMES_DIAS[d-1]).join(', ')+(dias.length>1?' ('+dias.length+' dias)':'')+'. As meninas recebem uma só notificação ✨');
+}
+if(error)return alert('Não consegui criar a tarefa 😕\n\n'+(error.message.includes('foreign key')?'A responsável escolhida não está no cadastro. Tenta escolher outra responsável.':'Tenta de novo, por favor.')+'\n\nDetalhe: '+error.message);
+cancelarEdicao();
+document.getElementById('taskTitle').value='';document.querySelectorAll('.diaCheck').forEach(c=>c.checked=false);document.getElementById('semanaToda').checked=false;
+document.getElementById('taskUser').value='';document.getElementById('isSurprise').checked=false;
+document.getElementById('taskValue').value='';document.getElementById('taskPenalty').value='';
+carregarTarefas();
+}
+
+function editarTarefa(id){
+const t=(window._tarefas||[]).find(x=>String(x.id)===String(id));
+if(!t)return;
+editTaskId=id;
+// Série da tarefa: todas as linhas ativas com o mesmo
+// (título, responsável, surpresa, valor, multa) — é a mesma agenda
+// em dias diferentes. A edição carrega e salva a série inteira.
+editSerieKey=[t.title,t.assigned_user_id,t.is_surprise,t.value,t.penalty].join('|');
+const diasSerie=(window._todasTarefas||[]).filter(x=>[x.title,x.assigned_user_id,x.is_surprise,x.value,x.penalty].join('|')===editSerieKey).map(x=>x.weekday);
+document.getElementById('taskTitle').value=t.title||'';
+document.querySelectorAll('.diaCheck').forEach(c=>c.checked=diasSerie.includes(parseInt(c.value)));
+document.getElementById('semanaToda').checked=diasSerie.length===7;
+document.getElementById('taskUser').value=t.assigned_user_id||'';
+document.getElementById('isSurprise').checked=!!t.is_surprise;
+document.getElementById('taskValue').value=t.value||'';
+document.getElementById('taskPenalty').value=t.penalty||'';
+document.getElementById('btnSalvarTarefa').textContent='Salvar alterações ✨';
+document.getElementById('btnCancelarEdicao').classList.remove('hidden');
+switchTab('cadastro',null);
+document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.textContent.includes('Nova')));
+}
+function cancelarEdicao(){
+editTaskId=null;editSerieKey=null;
+document.getElementById('taskTitle').value='';document.querySelectorAll('.diaCheck').forEach(c=>c.checked=false);document.getElementById('semanaToda').checked=false;
+document.getElementById('taskUser').value='';document.getElementById('isSurprise').checked=false;
+document.getElementById('taskValue').value='';document.getElementById('taskPenalty').value='';
+document.getElementById('btnSalvarTarefa').textContent='Criar ✨';
+document.getElementById('btnCancelarEdicao').classList.add('hidden');
+}
+// Esquema REAL da tabela executions no Supabase (verificado 2026-12-08):
+// colunas: id, task_id, user_id, value, completed, completed_at, created_at.
+// NÃO existem task_date, result, claimed_by_user_id nem performed_by_user_id.
+// Uma linha = uma ação; o dia da ação é a data local de created_at.
+// - Surpresa pegue: {task_id, user_id: quem pegou, completed:false}
+// - Feita: {task_id, user_id: quem fez, completed:true, completed_at: agora, value}
+// - Não feita (admin): {task_id, user_id: responsável (null se surpresa), completed:false}
+// Para cada tarefa+dia vale a linha MAIS RECENTE.
+// Regras novas (2026-12-08, a pedido do Angelo):
+// - Surpresa vale R$ 10,00 fixos, pagos pelo Angelo a quem fizer.
+// - Passar a tarefa: a responsável pode passar a tarefa do dia para a outra,
+//   pagando uma taxa diária que sobe R$ 2,00 a cada recusa no MESMO dia
+//   (1ª recusa do dia R$ 5,00, da 2ª em diante R$ 2,00 cada; no dia seguinte volta a R$ 5,00) — corrigido 13/12/2026.
+//   A taxa vai para quem recebe a tarefa. Tabela `transferencias`:
+//   id, task_id, de_user_id, para_user_id, valor, data (YYYY-MM-DD do dia da tarefa), created_at.
+//   O passe vale só para aquele dia; o responsável do dia passa a ser quem recebeu.
+const VALOR_SURPRESA=10;
+const NOMES_DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const TAXA_PASSAR_BASE=5;
+const TAXA_PASSAR_EXTRA=2;
+// REGRA DAS 18:30 (v21, confirmada pelo Angelo 2026-12-09):
+// - Até as 18:30 do dia da tarefa, a responsável marca como feita normalmente.
+// - Após as 18:30, marcar feita fica BLOQUEADO; a ação passa a ser passar a
+//   tarefa para a outra filha (taxa normal: 1ª do dia R$ 5, da 2ª em diante R$ 2 cada).
+// - A recebedora PODE marcar como feita na mesma noite; a taxa do passe
+//   pós-18:30 só é transferida se ela fizer na mesma noite — se não fizer,
+//   ninguém paga e ninguém recebe. O passe normal do dia (antes das 18:30)
+//   continua com a taxa creditada na hora do passe.
+// - Nada do que já passou muda: a regra só vale daqui para frente.
+// - Tarefa surpresa reivindicada não é bloqueada (não existe "passar" surpresa).
+// Um passe pós-18:30 é gravado em transferencias com valor 0 (pendente);
+// quando a recebedora faz na mesma noite, o valor é atualizado para a taxa.
+const HORA_CORTE=18,MINUTO_CORTE=30;
+function fimDoPrazo(dataStr){const d=dataLocalParaData(dataStr);d.setHours(HORA_CORTE,MINUTO_CORTE,0,0);return d;}
+function prazoPassou(dataStr){return new Date()>fimDoPrazo(dataStr);}
+// taxa do passe: 1º passe do dia R$ 5, do 2º em diante R$ 2 cada
+function taxaDoPasse(row,todas){
+  const doPassador=(todas||[]).filter(r=>r.de_user_id===row.de_user_id&&r.data===row.data).slice().sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+  const idx=doPassador.findIndex(r=>r.id===row.id);
+  return idx<=0?TAXA_PASSAR_BASE:TAXA_PASSAR_EXTRA;
+}
+// passe pendente (pós-18:30, valor 0) mais recente da tarefa no dia, para o usuário
+function passePendentePara(transf,taskId,dataStr,userId){
+  const rows=(transf||[]).filter(x=>String(x.task_id)===String(taskId)&&x.data===dataStr).slice().sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+  if(!rows.length)return null;
+  const row=rows[rows.length-1];
+  if(row.valor!==0)return null;
+  if(String(row.para_user_id)!==String(userId))return null;
+  return row;
+}
+// pode marcar como feita? (síncrono, usa as transferências já carregadas)
+function podeMarcarFeitaSync(t,dataStr,transf){
+  if(!t||t.is_surprise)return true;
+  if(!prazoPassou(dataStr))return true;
+  if(dataStr!==dataLocal(new Date()))return false;
+  const tr=transferenciaDoDia(transf,t.id,dataStr);
+  return !!tr&&String(tr.para_user_id)===String(currentUser&&currentUser.id);
+}
+// busca a tarefa por id na lista completa (não só no dia exibido)
+async function buscarTarefa(id){
+  const emDia=(window._tarefas||[]).find(x=>String(x.id)===String(id));
+  if(emDia)return emDia;
+  const emTodas=(window._todasTarefas||[]).find(x=>String(x.id)===String(id));
+  if(emTodas)return emTodas;
+  const {data}=await sb.from('tasks').select('*').eq('id',id).single();
+  return data||null;
+}
+// quando a recebedora faz na mesma noite, quita a taxa do passe pendente
+async function quitarTaxaPendente(taskId,dataStr){
+  const {data:rowsDia}=await sb.from('transferencias').select('*').eq('data',dataStr).order('created_at',{ascending:true});
+  const lista=(rowsDia||[]).slice().sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+  const doTask=lista.filter(r=>String(r.task_id)===String(taskId));
+  if(!doTask.length)return null;
+  const row=doTask[doTask.length-1];
+  if(row.valor!==0||String(row.para_user_id)!==String(currentUser.id))return null;
+  const valor=taxaDoPasse(row,lista);
+  const {error}=await sb.from('transferencias').update({valor}).eq('id',row.id);
+  if(error){console.error('quitarTaxaPendente:',error);return null;}
+  return {row,valor};
+}
+function valorDaTarefa(t){return t&&t.is_surprise?VALOR_SURPRESA:(t?.value||0);}
+async function carregarTransferenciasSemana(){
+const {data,error}=await sb.from('transferencias').select('*,tasks(title)').gte('data',dataSelecionada&&dataSelecionada<weekDates[0]?dataSelecionada:weekDates[0]).order('created_at',{ascending:true});
+if(error){console.error(error);return [];}
+return normalizarTransferencias(data||[]);
+}
+// Corrige duplicidades e valores antigos (Angelo, 20/12/2026): uma linha por
+// tarefa/dia (vale a última) e valor pela regra 1ª do dia R$ 5, demais R$ 2.
+// Ex.: 14/12 tinha cada passe duplicado (mostrava R$ 2 + R$ 2) e 13/12 tinha
+// um passe de R$ 7. Pendente pós-prazo (valor 0) continua 0.
+function normalizarTransferencias(rows){
+  const porTarefa={};
+  (rows||[]).forEach(r=>{porTarefa[r.data+'|'+r.task_id]=r;});
+  const lista=Object.values(porTarefa);
+  const grupos={};
+  lista.forEach(r=>{const k=r.data+'|'+r.de_user_id;(grupos[k]=grupos[k]||[]).push(r);});
+  Object.values(grupos).forEach(g=>{
+    g.sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+    const pagas=g.filter(r=>r.valor>0);
+    if(!pagas.length)return;
+    let primeira=pagas.find(r=>r.valor===5)||pagas[0];
+    pagas.forEach(r=>{r.valor=(r===primeira?5:2);});
+  });
+  return lista.sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+}
+function transferenciaDoDia(transf,taskId,dataStr){
+const rows=(transf||[]).filter(x=>String(x.task_id)===String(taskId)&&x.data===dataStr);
+return rows.length?rows[rows.length-1]:null;
+}
+function responsavelDoDia(t,dataStr,transf){
+const tr=transferenciaDoDia(transf,t.id,dataStr);
+return tr?tr.para_user_id:t.assigned_user_id;
+}
+async function taxaPassar(){
+const data=diaAtual();
+const {data:rows}=await sb.from('transferencias').select('*').eq('de_user_id',currentUser.id).eq('data',data);
+return ((rows||[]).length===0)?TAXA_PASSAR_BASE:TAXA_PASSAR_EXTRA;
+}
+async function passarTarefa(id){
+const data=diaAtual();
+const t=(window._tarefas||[]).find(x=>String(x.id)===String(id));
+const outra=allUsers.find(u=>u.id!==currentUser.id);
+if(!outra)return alert('Ainda não há outra integrante cadastrada para receber a tarefa. ✨');
+const taxa=await taxaPassar();
+const aposPrazo=prazoPassou(data);
+if(aposPrazo){
+  if(!confirm('Passar "'+(t?.title||'tarefa')+'" para '+outra.name+'? A taxa é R$ '+taxa.toFixed(2)+' — ela só é paga se '+outra.name+' fizer a tarefa hoje à noite. Se ela não fizer, você não paga. 💸'))return;
+}else{
+  if(!confirm('Passar "'+(t?.title||'tarefa')+'" para '+outra.name+'? Você vai pagar R$ '+taxa.toFixed(2)+' para ela. 💸'))return;
+}
+// Passe pós-18:30: a taxa fica pendente (valor 0) e só é transferida se a
+// recebedora fizer na mesma noite. Passe normal: taxa creditada na hora.
+const {error}=await sb.from('transferencias').insert({task_id:t?t.id:id,de_user_id:currentUser.id,para_user_id:outra.id,valor:aposPrazo?0:taxa,data});
+if(error)return alert('Erro: '+error.message);
+carregarTarefas();
+}
+function saldosDaSemana(execs,transf){
+const totais={};
+const somar=(id,g,p)=>{if(!id)return;totais[id]=totais[id]||{ganhos:0,perdas:0};totais[id].ganhos+=g;totais[id].perdas+=p;};
+(execs||[]).forEach(e=>{const t=e.tasks||{};const resp=responsavelDoDia(t,diaDe(e.created_at),transf);const v=valorDaTarefa(t);
+if(e.completed===true&&e.user_id)somar(e.user_id,v,0);
+// Multa de "não feita": cobra de quem estava com a tarefa quando foi marcada
+// (user_id gravado na linha), não de quem seria o responsável no dia em que
+// o admin clicou — importante no fluxo das 18:30, em que o admin marca no
+// dia seguinte uma tarefa que tinha sido passada para a outra filha.
+if(e.completed===false&&!t.is_surprise){const cobranca=e.user_id||resp;if(cobranca)somar(cobranca,0,t.penalty||0);}
+if(e.completed===true&&resp&&e.user_id!==resp)somar(resp,0,v);
+});
+(transf||[]).forEach(tr=>{const v=Number(tr.valor||0);somar(tr.de_user_id,0,v);somar(tr.para_user_id,v,0);});
+return totais;
+}
+function diaDe(iso){if(!iso)return '';const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function inicioSemanaISO(){return new Date(weekDates[0]+'T00:00:00').toISOString();}
+async function carregarExecsSemana(){
+const {data,error}=await sb.from('executions').select('*,tasks(title,value,penalty,assigned_user_id,is_surprise)').gte('created_at',(()=>{const sel=dataSelecionada?dataLocalParaData(dataSelecionada):new Date();sel.setDate(sel.getDate()-14);const ini=new Date(inicioSemanaISO());return (sel<ini?sel:ini).toISOString();})()).order('created_at',{ascending:true});
+if(error){console.error(error);return [];}
+return normalizarExecs(data||[]);
+}
+function normalizarExecs(rows){const m={};(rows||[]).forEach(e=>{m[e.task_id+'|'+diaDe(e.created_at)]=e;});return Object.values(m).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));}
+function execDoDia(execs,taskId,dataStr){
+const rows=(execs||[]).filter(e=>String(e.task_id)===String(taskId)&&diaDe(e.created_at)===dataStr);
+return rows.length?rows[rows.length-1]:null;
+}
+function ultimasPorDia(execs){
+const m={};for(const e of execs||[]){m[e.task_id+'|'+diaDe(e.created_at)]=e;}return Object.values(m);
+}
+
+// PASSE AUTOMÁTICO Kelly -> Katty (pedido Angelo 20/12/2026): se Kelly não
+// fizer até 18:30, a tarefa passa automaticamente para Katty gerando valor
+// (1ª do dia R$ 5, demais R$ 2). Roda ao abrir/atualizar o app após 18:30
+// e também corrige dias anteriores ainda sem passe.
+async function passeAutomaticoKelly(){
+  try{
+    const kelly=allUsers.find(u=>u.name==='Kelly'),katty=allUsers.find(u=>u.name==='Katty');
+    if(!kelly||!katty)return;
+    const hoje=dataLocal(new Date());
+    const agora=new Date();
+    const {data:todas}=await sb.from('tasks').select('*').eq('active',true).eq('assigned_user_id',kelly.id).eq('is_surprise',false);
+    if(!todas||!todas.length)return;
+    for(let back=7;back>=0;back--){
+      const d=new Date();d.setDate(d.getDate()-back);
+      const dataStr=dataLocal(d);
+      if(dataStr===hoje&&agora<=fimDoPrazo(dataStr))continue;
+      const wd=d.getDay()+1;
+      const doDia=todas.filter(t=>t.weekday===wd&&diaDe(t.created_at)<=dataStr);
+      if(!doDia.length)continue;
+      const ini=new Date(dataStr+'T00:00:00').toISOString();
+      const fimD=new Date(dataStr+'T00:00:00');fimD.setDate(fimD.getDate()+1);
+      const {data:execs}=await sb.from('executions').select('*').gte('created_at',ini).lt('created_at',fimD.toISOString());
+      const feitas=new Set((execs||[]).filter(e=>e.completed&&diaDe(e.created_at)===dataStr).map(e=>String(e.task_id)));
+      const {data:transf}=await sb.from('transferencias').select('*').eq('data',dataStr).order('created_at',{ascending:true});
+      let count=(transf||[]).filter(r=>r.de_user_id===kelly.id&&Number(r.valor)>0).length;
+      for(const t of doDia){
+        if(feitas.has(String(t.id)))continue;
+        const ja=(transf||[]).some(r=>String(r.task_id)===String(t.id)&&Number(r.valor)>0);
+        if(ja)continue;
+        const valor=count===0?TAXA_PASSAR_BASE:TAXA_PASSAR_EXTRA;count++;
+        await sb.from('transferencias').insert({task_id:t.id,de_user_id:kelly.id,para_user_id:katty.id,valor,data:dataStr});
+      }
+    }
+  }catch(e){console.error('passeAutomaticoKelly:',e);}
+}
+async function carregarTarefas(){
+await passeAutomaticoKelly();
+const dataAtual=diaAtual();
+if(!dataAtual)return;
+const diaSem=(dataLocalParaData(dataAtual).getDay()+1);
+const {data:tarefasBrutas}=await sb.from('tasks').select('*').eq('active',true).eq('weekday',diaSem);
+const tarefas=(tarefasBrutas||[]).filter(t=>diaDe(t.created_at)<=dataAtual);
+window._tarefas=tarefas||[];
+// Agenda é UMA tarefa com vários dias: agrupa as linhas do banco por
+// (título, responsável, surpresa, valor, multa) para mostrar em cada
+// cartão em quais dias ela se repete — "📅 Repete: Seg, Qua, Sex".
+const {data:todasTarefas}=await sb.from('tasks').select('id,title,weekday,assigned_user_id,is_surprise,value,penalty').eq('active',true);
+window._todasTarefas=todasTarefas||[];
+const repetePorChave={};
+(todasTarefas||[]).forEach(x=>{const k=[x.title,x.assigned_user_id,x.is_surprise,x.value,x.penalty].join('|');(repetePorChave[k]=repetePorChave[k]||new Set()).add(x.weekday);});
+const execsSemana=await carregarExecsSemana();
+window._execsSemana=execsSemana;
+const transfSemana=await carregarTransferenciasSemana();
+window._transfSemana=transfSemana;
+const taxa=await taxaPassar();
+const mapa={};execsSemana.forEach(e=>{if(diaDe(e.created_at)===dataAtual)mapa[e.task_id]=e;});
+await atualizarSaldo();
+const list=document.getElementById('taskList');
+if(!tarefas||!tarefas.length){list.innerHTML='<p style="text-align:center;color:#999;margin-top:40px">📭 Sem tarefas para este dia ✨</p>';renderMesAgenda();return}
+list.innerHTML='';const _cards=[];
+for(const t of tarefas){
+const e=mapa[t.id];
+const trDia=transferenciaDoDia(transfSemana,t.id,dataAtual);const isDone=e?.completed===true,isMissed=!t.is_surprise&&e?.completed===false&&!(trDia&&String(e?.user_id)===String(trDia.de_user_id));
+const ehSurpresa=t.is_surprise;
+const claimedBy=(ehSurpresa&&e&&e.completed===false)?e.user_id:null;
+const podePegar=ehSurpresa&&!isDone&&!claimedBy;
+const tr=transferenciaDoDia(transfSemana,t.id,dataAtual);
+const respId=tr?tr.para_user_id:t.assigned_user_id;
+const chaveRepete=[t.title,t.assigned_user_id,t.is_surprise,t.value,t.penalty].join('|');
+const diasRepete=[...(repetePorChave[chaveRepete]||new Set())].sort((a,b)=>a-b);
+const linhaRepete=diasRepete.length>1?`<div style="font-size:12px;color:#e6c250;margin-top:4px">📅 Repete: ${diasRepete.map(d=>NOMES_DIAS[d-1]).join(', ')}</div>`:'';
+const podeFazer=!ehSurpresa&&respId===currentUser?.id&&!isDone&&!isMissed;
+const foiPegue=ehSurpresa&&claimedBy===currentUser?.id&&!isDone;
+const podeMarcar=podeFazer&&podeMarcarFeitaSync(t,dataAtual,transfSemana);
+const ehPassado=dataLocalParaData(dataAtual)<dataLocalParaData(dataLocal(new Date()));
+let cls='',status='⏳ Pendente',botoes='';
+if(isDone){cls='task-done';status='✅ Feita por '+getUserName(e?.user_id)}
+if(isMissed){cls='task-missed';status='❌ Não feita'}
+if(claimedBy&&!isDone){status='🎯 Pegue por '+getUserName(claimedBy)}
+if(tr&&!isDone){
+  if(tr.valor===0){const taxaPend=taxaDoPasse(tr,transfSemana);status='↪️ Passada por '+getUserName(tr.de_user_id)+' para '+getUserName(tr.para_user_id)+' — taxa de R$ '+taxaPend.toFixed(2)+' (só é paga se '+getUserName(tr.para_user_id)+' fizer hoje à noite)';}
+  else status='↪️ Passada por '+getUserName(tr.de_user_id)+' para '+getUserName(tr.para_user_id)+' — R$ '+(tr.valor||0).toFixed(2);
+}
+let linhaPrazo='';
+if(!isDone&&!isMissed){
+  if(ehSurpresa){linhaPrazo='';}
+  else if(prazoPassou(dataAtual)){
+    if(podeMarcar)linhaPrazo='<div style="font-size:12px;color:#e6c250;margin-top:4px">⏰ Você recebeu após as 18:30 — faça hoje à noite ✨</div>';
+    else if(podeFazer)linhaPrazo='<div style="font-size:12px;color:#e08080;margin-top:4px">⏰ Prazo das 18:30 encerrado — passe a tarefa ↪️</div>';
+    else linhaPrazo='<div style="font-size:12px;color:#999;margin-top:4px">⏰ Prazo das 18:30 encerrado</div>';
+  }else{
+    linhaPrazo='<div style="font-size:12px;color:#e6c250;margin-top:4px">⏰ Até 18:30</div>';
+  }
+}
+if(podePegar)botoes+=`<button class="btn-info" onclick="pegarSurpresa('${t.id}')">🎯 Eu faço!</button>`;
+if(podeMarcar||foiPegue)botoes+=`<button class="btn-success" onclick="marcarFeita('${t.id}')">✅ Feita!</button>`;
+if(podeFazer&&!podeMarcar)botoes+=`<button class="btn-outline" disabled style="opacity:.55">🔒 Feita bloqueada após 18:30</button>`;
+if(podeFazer)botoes+=`<button class="btn-warning" onclick="passarTarefa('${t.id}')">↪️ Passar (-R$ ${taxa.toFixed(2)})</button>`;
+if((podeFazer||isAdmin)&&ehPassado&&!isDone&&!isMissed)botoes+=`<button class="btn-warning" onclick="marcarNaoFeita('${t.id}')">❌ Não feita</button>`;
+if(isAdmin)botoes+=`<button class="btn-success" onclick="adminMarcarManual('${t.id}',true)">✅ Admin: feita</button><button class="btn-warning" onclick="adminMarcarManual('${t.id}',false)">❌ Admin: não feita</button>`;
+if(isAdmin)botoes+=`<button class="btn-info" onclick="editarTarefa('${t.id}')">✏️ Editar</button>`;
+if(isAdmin)botoes+=`<button class="btn-danger" onclick="excluirTarefa('${t.id}')">🗑️</button>`;
+_cards.push({nome:ehSurpresa?'🎁 Surpresas':getUserName(respId),feita:isDone,html:`
+<div class="task-item ${cls} ${ehSurpresa?'task-surprise':''}">
+<div style="font-weight:bold;margin-bottom:4px">${ehSurpresa?'🎁 ':''}${t.title}</div>
+<div style="font-size:13px;color:#aaa;margin-bottom:6px">${ehSurpresa?'Surpresa — quem pega faz!':'👧 '+(respId?getUserName(respId):'Sem responsável')}</div>
+${linhaRepete}
+${linhaPrazo}
+${ehSurpresa?`<span class="tag tag-val">🎁 Vale R$ 10,00</span>`:t.value>0?`<span class="tag tag-val">💰 R$ ${t.value.toFixed(2)}</span>`:''}
+${t.penalty>0?`<span class="tag tag-pen">⚡ Multa R$ ${t.penalty.toFixed(2)}</span>`:''}
+<div style="margin-top:8px;font-size:13px;color:#bbb">${status}</div>
+<div style="margin-top:8px">${botoes}</div>
+</div>`});}
+renderFiltroMeninas(_cards);
+const ordem=['Kelly','Katty','🎁 Surpresas'];
+const nomes=[...new Set(_cards.map(c=>c.nome))].sort((a,b)=>(ordem.indexOf(a)<0?9:ordem.indexOf(a))-(ordem.indexOf(b)<0?9:ordem.indexOf(b)));
+const cores={Kelly:'#ff7eb6',Katty:'#2dd4bf','🎁 Surpresas':'#e6c250'};
+nomes.forEach(nome=>{
+  if(window._filtroMenina&&window._filtroMenina!=='Todas'&&window._filtroMenina!==nome)return;
+  const cs=_cards.filter(c=>c.nome===nome);
+  const feitas=cs.filter(c=>c.feita).length;
+  const cor=cores[nome]||'#a855f7';
+  list.innerHTML+=`<div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border-left:6px solid ${cor}"><b style="font-size:18px;color:${cor}">${nome==='🎁 Surpresas'?nome:'👧 '+nome}</b><span style="font-size:13px;color:#bbb">${feitas}/${cs.length} feitas ${feitas===cs.length?'🟢':'🟡'}</span></div>`;
+  cs.forEach(c=>{list.innerHTML+=c.html;});
+});
+renderMesAgenda();
+}
+
+
+function renderFiltroMeninas(cards){
+  const el=document.getElementById('filtroMeninas');if(!el)return;
+  if(!window._filtroMenina)window._filtroMenina='Todas';
+  const nomes=['Todas',...new Set((cards||[]).map(c=>c.nome))];
+  el.innerHTML=nomes.map(n=>`<button onclick="window._filtroMenina='${n}';carregarTarefas()" style="flex:1;padding:10px 4px;border-radius:20px;border:2px solid ${window._filtroMenina===n?'#e6c250':'#444'};background:${window._filtroMenina===n?'#4a3f6b':'transparent'};color:#fff;font-weight:bold;font-size:14px">${n==='Todas'?'👭 Todas':n}</button>`).join('');
+}
+function getUserName(id){const u=allUsers.find(x=>x.id===id);return u?u.name:'Alguém'}
+
+async function pegarSurpresa(id){
+const data=diaAtual();
+const execs=await carregarExecsSemana();
+const ex=execDoDia(execs,id,data);
+if(ex&&ex.completed===true)return alert('Essa tarefa já foi finalizada. ⚠️');
+if(ex&&ex.completed===false&&ex.user_id)return alert('Essa tarefa já foi pega por '+getUserName(ex.user_id)+' 🎯');
+const t=await buscarTarefa(id);
+const {error}=await sb.from('executions').insert({task_id:t?t.id:id,user_id:currentUser.id,completed:false});
+if(error)return alert('Erro: '+error.message);carregarTarefas();
+}
+
+async function marcarFeita(id){
+const data=diaAtual();
+const execs=await carregarExecsSemana();
+const ex=execDoDia(execs,id,data);
+if(ex&&ex.completed===true)return alert('Essa tarefa já foi marcada como feita. ✅');
+const t=await buscarTarefa(id);
+if(ex&&ex.completed===false&&ex.user_id==null)return alert('Essa tarefa já foi marcada como não feita. ❌');
+if(ex&&ex.completed===false&&!t?.is_surprise)return alert('Essa tarefa já foi marcada como não feita. ❌');
+if(ex&&ex.completed===false&&t?.is_surprise&&ex.user_id!==currentUser.id)return alert('Essa tarefa foi pega por '+getUserName(ex.user_id)+' 🎯');
+// Regra das 18:30 (v21): após as 18:30 do dia, só a recebedora de um passe
+// pós-18:30 pode marcar como feita na mesma noite. Surpresa não é bloqueada.
+if(t&&!t.is_surprise){
+  const {data:rowsTr}=await sb.from('transferencias').select('*').eq('task_id',t.id).eq('data',data).order('created_at',{ascending:true});
+  const pode=podeMarcarFeitaSync(t,data,rowsTr||[]);
+  if(!pode){alert('⏰ Já passou das 18:30 — não dá mais para marcar como feita. Passe a tarefa para a outra filha ↪️');return;}
+}
+let error;
+if(ex&&ex.completed===false){
+({error}=await sb.from('executions').update({completed:true,completed_at:new Date().toISOString(),value:valorDaTarefa(t)}).eq('id',ex.id));
+}else{
+({error}=await sb.from('executions').insert({task_id:t?t.id:id,user_id:currentUser.id,completed:true,completed_at:new Date().toISOString(),value:valorDaTarefa(t)}));
+}
+if(error)return alert('Erro: '+error.message);
+// Se havia um passe pós-18:30 pendente e a recebedora fez na mesma noite,
+// a taxa do passe é transferida agora.
+await quitarTaxaPendente(t?t.id:id,data);
+carregarTarefas();
+}
+
+
+// Correção manual só do admin (Angelo, 20/12/2026): altera feita/não feita
+// de qualquer dia, inclusive passado, sem bloqueio de horário.
+async function adminMarcarManual(id,feita){
+  if(!isAdmin)return alert('Só o Angelo pode alterar manualmente.');
+  const data=diaAtual();
+  const t=await buscarTarefa(id);
+  if(!confirm((feita?'Marcar como FEITA':'Marcar como NÃO FEITA')+' "'+(t?.title||'tarefa')+'" em '+data+'?'))return;
+  const transf=await carregarTransferenciasSemana();
+  const resp=responsavelDoDia(t,data,transf)||t?.assigned_user_id||null;
+  const execs=await carregarExecsSemana();
+  const ex=execDoDia(execs,id,data);
+  if(!feita){
+    // Admin marcou não feita = repasse automático para a outra filha,
+    // gerando valor (1ª do dia R$ 5, demais R$ 2). A tarefa volta a ficar
+    // pendente para quem recebeu.
+    const outra=allUsers.find(u=>u.role!=='ADMIN'&&String(u.id)!==String(resp));
+    if(!outra)return alert('Não achei a outra filha para repassar.');
+    const jaTem=transferenciaDoDia(transf,t?t.id:id,data);
+    if(!jaTem){
+      const doDia=transf.filter(r=>String(r.de_user_id)===String(resp)&&r.data===data);
+      const valor=doDia.length===0?5:2;
+      const {error:e1}=await sb.from('transferencias').insert({task_id:t?t.id:id,de_user_id:resp,para_user_id:outra.id,valor,data});
+      if(e1)return alert('Erro no repasse: '+e1.message);
+    }
+    const {error:e2}=await sb.from('executions').insert({task_id:t?t.id:id,user_id:resp,completed:false,created_at:data+'T23:59:00-03:00'});if(e2)return alert('Erro: '+e2.message);
+    alert('↪️ Não feita: repassada automaticamente para '+outra.name+', gerando valor.');
+    carregarTarefas();return;
+  }
+  const {error}=await sb.from('executions').insert({task_id:t?t.id:id,user_id:resp,completed:true,completed_at:new Date().toISOString(),value:valorDaTarefa(t),created_at:data+'T23:59:00-03:00'});
+  if(error)return alert('Erro: '+error.message);
+  alert('✅ Marcada como feita pelo admin.');
+  carregarTarefas();
+}
+async function marcarNaoFeita(id){
+if(!confirm('Confirmar que não foi feita? ⚡'))return;
+const t=(window._tarefas||[]).find(x=>String(x.id)===String(id));
+const resp=responsavelDoDia(t,diaAtual(),window._transfSemana);
+const {error}=await sb.from('executions').insert({task_id:t?t.id:id,user_id:t?.is_surprise?null:(resp||null),completed:false});
+if(error)return alert('Erro: '+error.message);carregarTarefas();
+}
+
+async function excluirTarefa(id){
+if(!confirm('Excluir esta tarefa? 🗑️'))return;
+const {error}=await sb.from('tasks').update({active:false}).eq('id',id);
+if(error)return alert('Erro: '+error.message);carregarTarefas();
+}
+
+async function atualizarSaldo(){
+  // Tesouro é sempre da semana atual (domingo a sábado), independente do
+  // dia selecionado no calendário (Angelo, 20/12/2026: valor mudava ao
+  // navegar pelos dias).
+  const hoje=new Date();const dom=new Date(hoje);dom.setDate(hoje.getDate()-hoje.getDay());
+  const ini=dataLocal(dom);const sab=new Date(dom);sab.setDate(dom.getDate()+7);const fim=dataLocal(sab);
+  const {data:execsBrutas}=await sb.from('executions').select('*,tasks(title,value,penalty,assigned_user_id,is_surprise)').gte('created_at',new Date(ini+'T00:00:00').toISOString()).lt('created_at',new Date(fim+'T00:00:00').toISOString()).order('created_at',{ascending:true});
+  const {data:transfBrutas}=await sb.from('transferencias').select('*,tasks(title)').gte('data',ini).lt('data',fim);
+  const totais=saldosDaSemana(normalizarExecs(execsBrutas||[]),normalizarTransferencias(transfBrutas||[]));
+  const el=document.getElementById('totalValue');
+  const box=document.getElementById('sumBox');
+  if(isAdmin){
+    const kelly=allUsers.find(u=>u.name==='Kelly'),katty=allUsers.find(u=>u.name==='Katty');
+    const saldo=u=>{const tt=(u&&totais[u.id])||{ganhos:0,perdas:0};return tt.ganhos-tt.perdas;};
+    el.innerHTML='<span style="font-size:20px;color:#ff7eb6">Kelly R$ '+saldo(kelly).toFixed(2)+'</span> &nbsp;•&nbsp; <span style="font-size:20px;color:#2dd4bf">Katty R$ '+saldo(katty).toFixed(2)+'</span>';
+    box.classList.add('positive');box.classList.remove('negative');
+  }else{
+    const tt=totais[currentUser.id]||{ganhos:0,perdas:0};
+    const total=tt.ganhos-tt.perdas;
+    el.textContent='R$ '+total.toFixed(2);
+    box.classList.toggle('positive',total>=0);box.classList.toggle('negative',total<0);
+  }
+}
+
+async function carregarSaldos(){
+if(!weekDates[0])return;
+const execs=ultimasPorDia(await carregarExecsSemana());
+const transf=await carregarTransferenciasSemana();
+const totais=saldosDaSemana(execs,transf);
+const box=document.getElementById('saldosDetail'); if(!box)return;
+const ids=isAdmin? allUsers.map(u=>u.id) : [currentUser.id];
+const linhas=ids.map(id=>{ const u=allUsers.find(x=>x.id===id); const nome=u?u.name:(id===currentUser.id?currentUser.name:'Alguém'); const tt=totais[id]||{ganhos:0,perdas:0}; const total=tt.ganhos-tt.perdas;
+  return `<p>🌟 <b>${nome}</b> — ganhou R$ ${tt.ganhos.toFixed(2)} • perdeu R$ ${tt.perdas.toFixed(2)} • <b style="color:${total>=0?'#7ee2a8':'#ff9a9a'}">saldo R$ ${total.toFixed(2)}</b></p>`; }).join('<hr style="border:none;border-top:1px solid #333;margin:8px 0">');
+box.innerHTML=linhas||'<p style="color:#999">Sem registros nesta semana ✨</p>';
+}
+async function carregarHistorico(){
+const execs=ultimasPorDia(await carregarExecsSemana()).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+const transf=(await carregarTransferenciasSemana()).slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+const list=document.getElementById('historyDetail');
+const itens=[];
+execs.forEach(e=>{
+const t=e.tasks||{};const dataFmt=new Date(e.created_at).toLocaleDateString('pt-BR');const v=valorDaTarefa(t);
+const resp=responsavelDoDia(t,diaDe(e.created_at),transf);
+if(e.completed===true&&e.user_id===currentUser.id)itens.push({d:e.created_at,h:`<p>✅ ${t.title} — R$ ${v.toFixed(2)}<br><small style="color:#999">${dataFmt}</small></p>`});
+else if(e.completed===false&&!t.is_surprise&&e.user_id===currentUser.id)itens.push({d:e.created_at,h:`<p style="color:#e08080">❌ ${t.title} — Multa -R$ ${t.penalty.toFixed(2)}<br><small style="color:#999">${dataFmt}</small></p>`});
+else if(e.completed===true&&resp===currentUser.id&&e.user_id!==currentUser.id)itens.push({d:e.created_at,h:`<p style="color:#e08080">⚡ ${t.title} — Feita por outra -R$ ${v.toFixed(2)}<br><small style="color:#999">${dataFmt}</small></p>`});
+else if(e.completed===false&&t.is_surprise&&e.user_id)itens.push({d:e.created_at,h:`<p>🎯 ${t.title} — Pegue por ${getUserName(e.user_id)}<br><small style="color:#999">${dataFmt}</small></p>`});
+else if(isAdmin&&e.completed===true)itens.push({d:e.created_at,h:`<p>✅ ${t.title} — Feita por ${getUserName(e.user_id)} — R$ ${v.toFixed(2)}<br><small style="color:#999">${dataFmt}</small></p>`});
+else if(isAdmin&&e.completed===false&&!t.is_surprise)itens.push({d:e.created_at,h:`<p style="color:#e08080">❌ ${t.title} — Não feita por ${getUserName(e.user_id||resp)} — Multa -R$ ${t.penalty.toFixed(2)}<br><small style="color:#999">${dataFmt}</small></p>`});
+});
+transf.forEach(tr=>{
+if(!isAdmin&&tr.de_user_id!==currentUser.id&&tr.para_user_id!==currentUser.id)return;
+const t=tr.tasks||{};const dataFmt=new Date(tr.created_at).toLocaleDateString('pt-BR');
+let valorTxt;
+if((tr.valor||0)>0){valorTxt='— R$ '+taxaDoPasse(tr,transf).toFixed(2);}
+else{const taxaPend=taxaDoPasse(tr,transf);valorTxt=tr.data===dataLocal(new Date())?('— taxa de R$ '+taxaPend.toFixed(2)+' (só é paga se '+getUserName(tr.para_user_id)+' fizer hoje à noite)'):('— taxa de R$ '+taxaPend.toFixed(2)+' não paga (não feita na noite)');}
+itens.push({d:tr.created_at,h:`<p>↪️ ${t.title||'Tarefa'} — Passada por ${getUserName(tr.de_user_id)} para ${getUserName(tr.para_user_id)} ${valorTxt}<br><small style="color:#999">${dataFmt}</small></p>`});
+});
+if(!itens.length){list.innerHTML='<p style="color:#999;text-align:center">Sem registros nesta semana ✨</p>';return}
+itens.sort((a,b)=>new Date(b.d)-new Date(a.d));
+list.innerHTML=itens.map(x=>x.h).join('<hr style="border:none;border-top:1px solid #333;margin:8px 0">');
+}
+
+// Fechamento do mês: resumo por integrante para acertar as contas com elas.
+let mesAtual=dataLocal(new Date()).slice(0,7);
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function nomeMes(m){const p=m.split('-');return MESES[parseInt(p[1])-1]+'/'+p[0];}
+function mudarMes(d){
+const p=mesAtual.split('-');let a=parseInt(p[0]),m=parseInt(p[1])+d;
+if(m<1){m=12;a--;} if(m>12){m=1;a++;}
+mesAtual=a+'-'+String(m).padStart(2,'0');
+carregarFechamento();
+}
+function resumoMes(execs,transf){
+const r={};
+const reg=(id)=>{if(!id)return null;r[id]=r[id]||{feitas:0,feitasValor:0,naoFeitas:0,multas:0,surpresas:0,surpresasValor:0,passesDados:0,passesDadosValor:0,passesRecebidos:0,passesRecebidosValor:0};return r[id];};
+ultimasPorDia(execs).forEach(e=>{const t=e.tasks||{};const resp=responsavelDoDia(t,diaDe(e.created_at),transf);const v=valorDaTarefa(t);
+if(e.completed===true&&e.user_id){const x=reg(e.user_id);x.feitas++;x.feitasValor+=v;if(t.is_surprise){x.surpresas++;x.surpresasValor+=v;}}
+if(e.completed===false&&!t.is_surprise){const cobranca=e.user_id||resp;if(cobranca){const x=reg(cobranca);x.naoFeitas++;x.multas+=t.penalty||0;}}
+if(e.completed===true&&resp&&e.user_id!==resp){const x=reg(resp);x.feitasValor-=v;}
+});
+(transf||[]).forEach(tr=>{const v=Number(tr.valor||0);const d=reg(tr.de_user_id);if(d){d.passesDados++;d.passesDadosValor+=v;}const p=reg(tr.para_user_id);if(p){p.passesRecebidos++;p.passesRecebidosValor+=v;}});
+for(const id in r){const x=r[id];x.ganhos=x.feitasValor+x.passesRecebidosValor;x.perdas=x.multas+x.passesDadosValor;x.saldo=x.ganhos-x.perdas;}
+return r;
+}
+async function carregarFechamento(){
+const box=document.getElementById('fechamentoDetail');if(!box)return;
+document.getElementById('mesAtualLabel').textContent=nomeMes(mesAtual);
+box.innerHTML='<p style="color:#999">Carregando... ⏳</p>';
+const p=mesAtual.split('-');const ano=parseInt(p[0]),mes=parseInt(p[1]);
+const ini=new Date(ano,mes-1,1);const iniISO=new Date(ini.getTime()-86400000).toISOString();
+const {data:execs}=await sb.from('executions').select('*,tasks(title,value,penalty,assigned_user_id,is_surprise)').gte('created_at',iniISO).order('created_at',{ascending:true});
+const execsMes=normalizarExecs(execs||[]).filter(e=>diaDe(e.created_at).slice(0,7)===mesAtual);
+const primeiro=mesAtual+'-01';
+const proximo=(()=>{let a=ano,m=mes+1;if(m>12){m=1;a++;}return a+'-'+String(m).padStart(2,'0')+'-01';})();
+const {data:transfBrutas}=await sb.from('transferencias').select('*,tasks(title)').gte('data',primeiro).lt('data',proximo);const transf=normalizarTransferencias(transfBrutas||[]);
+const res=resumoMes(execsMes,transf||[]);
+const ids=isAdmin?allUsers.map(u=>u.id):[currentUser.id];
+const linhas=ids.map(id=>{
+const u=allUsers.find(x=>x.id===id);const nome=u?u.name:(id===currentUser.id?currentUser.name:'Alguém');
+const x=res[id]||{feitas:0,feitasValor:0,naoFeitas:0,multas:0,surpresas:0,surpresasValor:0,passesDados:0,passesDadosValor:0,passesRecebidos:0,passesRecebidosValor:0,ganhos:0,perdas:0,saldo:0};
+return `<div style="margin:12px 0"><p>🌟 <b>${nome}</b></p>
+<p style="font-size:14px;line-height:1.7">✅ Feitas: ${x.feitas} — R$ ${x.feitasValor.toFixed(2)} (surpresas: ${x.surpresas} — R$ ${x.surpresasValor.toFixed(2)})<br>
+❌ Não feitas: ${x.naoFeitas} — multa R$ ${x.multas.toFixed(2)}<br>
+↪️ Passes dados: ${x.passesDados} — R$ ${x.passesDadosValor.toFixed(2)}<br>
+↩️ Passes recebidos: ${x.passesRecebidos} — R$ ${x.passesRecebidosValor.toFixed(2)}<br>
+💰 <b>Saldo do mês: R$ ${x.saldo.toFixed(2)}</b></p></div>`;
+}).join('<hr style="border:none;border-top:1px solid #333;margin:8px 0">');
+box.innerHTML=linhas||'<p style="color:#999">Sem registros neste mês ✨</p>';
+window._resumoMes=res;window._idsFechamento=ids;
+document.getElementById('relatorioImpressao').innerHTML=htmlImpressao();
+}
+// Layout profissional do relatório para imprimir/salvar em PDF:
+// cabeçalho roxo com a logo, tabela por integrante, total do mês e assinaturas.
+function htmlImpressao(){
+const res=window._resumoMes||{};const ids=window._idsFechamento||[];
+const agora=new Date();
+const emitido=dataLocal(agora)+' '+String(agora.getHours()).padStart(2,'0')+':'+String(agora.getMinutes()).padStart(2,'0');
+let total=0;
+const blocos=ids.map(id=>{
+const u=allUsers.find(x=>x.id===id);const nome=u?u.name:(id===currentUser.id?currentUser.name:'Alguém');
+const x=res[id]||{feitas:0,feitasValor:0,naoFeitas:0,multas:0,surpresas:0,surpresasValor:0,passesDados:0,passesDadosValor:0,passesRecebidos:0,passesRecebidosValor:0,saldo:0};
+total+=x.saldo;
+return `<div class="imp-pessoa"><h2>🌟 ${nome}</h2><table class="imp-tabela">
+<tr><td>✅ Tarefas feitas</td><td>${x.feitas}</td><td>R$ ${x.feitasValor.toFixed(2)}</td></tr>
+<tr><td>🎁 Surpresas feitas</td><td>${x.surpresas}</td><td>R$ ${x.surpresasValor.toFixed(2)}</td></tr>
+<tr><td>❌ Não feitas (multa)</td><td>${x.naoFeitas}</td><td>− R$ ${x.multas.toFixed(2)}</td></tr>
+<tr><td>↪️ Passes dados</td><td>${x.passesDados}</td><td>− R$ ${x.passesDadosValor.toFixed(2)}</td></tr>
+<tr><td>↩️ Passes recebidos</td><td>${x.passesRecebidos}</td><td>+ R$ ${x.passesRecebidosValor.toFixed(2)}</td></tr>
+<tr class="imp-saldo"><td colspan="2">💰 Saldo do mês</td><td>R$ ${x.saldo.toFixed(2)}</td></tr>
+</table></div>`;
+}).join('');
+const assinaturas=ids.map(id=>{const u=allUsers.find(x=>x.id===id);const nome=u?u.name:(id===currentUser.id?currentUser.name:'');return `<div class="imp-assinatura"><div class="imp-linha"></div><p>${nome}</p></div>`;}).join('');
+return `<div class="imp-cabecalho"><img src="logo.webp" alt="Magia &amp; Tarefas"><div><h1>MAGIA &amp; TAREFAS</h1><p>Fechamento do mês — ${nomeMes(mesAtual)}</p></div></div>
+${blocos}
+<div class="imp-total"><span>Total do mês</span><b>R$ ${total.toFixed(2)}</b></div>
+<div class="imp-assinaturas"><div class="imp-assinatura"><div class="imp-linha"></div><p>Angelo — Administrador</p></div>${assinaturas}</div>
+<p class="imp-rodape">Gerado em ${emitido} • Magia &amp; Tarefas</p>`;
+}
+function imprimirRelatorio(){
+if(window.Magia&&window.Magia.imprimir){window.Magia.imprimir();return;}
+window.print();
+}
+function textoRelatorio(){
+const res=window._resumoMes||{};const ids=window._idsFechamento||[];
+const linhas=ids.map(id=>{
+const u=allUsers.find(x=>x.id===id);const nome=u?u.name:(id===currentUser.id?currentUser.name:'Alguém');
+const x=res[id]||{feitas:0,feitasValor:0,naoFeitas:0,multas:0,surpresas:0,surpresasValor:0,passesDados:0,passesDadosValor:0,passesRecebidos:0,passesRecebidosValor:0,saldo:0};
+return `🌟 ${nome}\n✅ Feitas: ${x.feitas} — R$ ${x.feitasValor.toFixed(2)} (surpresas: ${x.surpresas} — R$ ${x.surpresasValor.toFixed(2)})\n❌ Não feitas: ${x.naoFeitas} — multa R$ ${x.multas.toFixed(2)}\n↪️ Passes dados: ${x.passesDados} — R$ ${x.passesDadosValor.toFixed(2)}\n↩️ Passes recebidos: ${x.passesRecebidos} — R$ ${x.passesRecebidosValor.toFixed(2)}\n💰 Saldo do mês: R$ ${x.saldo.toFixed(2)}`;
+});
+return `📊 FECHAMENTO DO MÊS — ${nomeMes(mesAtual).toUpperCase()} ✨\nMagia & Tarefas\n\n${linhas.join('\n\n')}`;
+}
+async function copiarRelatorio(){
+const t=textoRelatorio();
+try{await navigator.clipboard.writeText(t);document.getElementById('relatorioMsg').textContent='✅ Relatório copiado! Cola onde quiser. 📋';}
+catch(e){document.getElementById('relatorioMsg').textContent='⚠️ Não consegui copiar aqui. Abre o site no navegador e tenta de novo.';}
+}
+function compartilharRelatorio(){
+window.open('https://wa.me/?text='+encodeURIComponent(textoRelatorio()),'_blank');
+}
+
+(async()=>{
+const s=lerSessao();
+if(!s||!s.id)return;
+const {data:u}=await sb.from('usuarios').select('*').eq('id',s.id).eq('active',true).single();
+if(!u){limparSessao();return;}
+if(u.must_change_password){window._usuarioTrocaSenha=u;mostrarTrocaObrigatoria();return;}
+await carregarUsuario(u);
+})();
+</script>
+</body>
+</html><script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="1300087b-0876-4338-8fa7-6a003b6c826a" data-app-host="app.netlify.com" data-account-tier="free"></script>
