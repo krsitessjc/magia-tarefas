@@ -35,7 +35,15 @@ h2{font-size:17px;margin:14px 2px 10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
 .stat b{font-size:20px;display:block}
 .stat span{color:var(--mut);font-size:12px}
-.kinds{display:flex;gap:8px;margin:4px 0 12px}
+.kinds{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap;align-items:center}
+.sortbar{display:flex;gap:8px;align-items:center;margin:0 0 12px}
+.sortbar label{color:var(--mut);font-size:13px;font-weight:700}
+.sortbar select{flex:1;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:600;outline:none}
+.cands{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.cand{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:6px;color:var(--txt);text-align:left;cursor:pointer}
+.cand.on{border-color:var(--red)}
+.cand img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;display:block;background:#14141c}
+.cand small{display:block;color:var(--mut);font-size:11px;line-height:1.35;margin-top:5px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}}
 @media(min-width:820px){.grid{grid-template-columns:repeat(6,1fr)}}
@@ -203,6 +211,23 @@ async function boot(){
 const OWNERS={todos:"Todos",angelo:"Angelo",katty:"Katty",cristina:"Cristina",kelly:"Kelly"};
 const TABS=[["inicio","🏠","Início"],["catalogo","🎞️","Catálogo"],["quero","🍿","Quero assistir"],["assistidos","✅","Assistidos"]];
 let tab="inicio",owner="todos",kind="todos",query="";
+const SORTS=[["nome-az","Nome A–Z"],["nome-za","Nome Z–A"],["ano-desc","Ano: mais novo"],["ano-asc","Ano: mais antigo"],["recente","Adicionado por último"],["tipo","Filme / série"]];
+let sortBy=localStorage.getItem("locadora-sort-v1")||"nome-az";
+if(!SORTS.some(x=>x[0]===sortBy))sortBy="nome-az";
+function setSort(v){sortBy=v;try{localStorage.setItem("locadora-sort-v1",v)}catch(e){}render()}
+function sortList(list){
+  const nome=(a,b)=>a.title.localeCompare(b.title,"pt-BR",{sensitivity:"base"});
+  const ano=(a,b)=>(a.year||0)-(b.year||0);
+  const rec=(a,b)=>((Date.parse(b.createdAt||0)||0)-(Date.parse(a.createdAt||0)||0))||((Number(b.id)||0)-(Number(a.id)||0));
+  const cmp={"nome-az":nome,"nome-za":(a,b)=>nome(b,a),
+    "ano-desc":(a,b)=>ano(b,a)||nome(a,b),"ano-asc":(a,b)=>ano(a,b)||nome(a,b),
+    "recente":rec,"tipo":(a,b)=>(a.kind===b.kind?nome(a,b):(a.kind==="filme"?-1:1))}[sortBy]||nome;
+  return list.slice().sort(cmp);
+}
+function sortBar(){
+  return '<div class="sortbar"><label for="sortSel">↕️ Ordenar</label><select id="sortSel" onchange="setSort(this.value)">'+
+    SORTS.map(([v,l])=>'<option value="'+v+'"'+(sortBy===v?" selected":"")+'>'+l+'</option>').join("")+'</select></div>';
+}
 const LS="locadora-salvos-v1";
 let local={};try{local=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
 function save(){try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
@@ -211,11 +236,11 @@ function rating(t){return (local[t.id]&&local[t.id].rating)||t.rating||0}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(m){const el=document.getElementById("toast");el.textContent=m;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(()=>el.style.display="none",2200)}
 function filtered(){
-  return TITLES.filter(t=>
+  return sortList(TITLES.filter(t=>
     (owner==="todos"||t.owner===owner)&&
     (kind==="todos"||t.kind===kind)&&
     (tab==="inicio"||tab==="catalogo"||st(t)===tab.replace("assistidos","assistido"))&&
-    (!query||t.title.toLowerCase().includes(query)));
+    (!query||normTitle(t.title).includes(normTitle(query)))));
 }
 function posterHTML(t,big){
   if(t.posterUrl)return '<img loading="lazy" src="'+esc(t.posterUrl)+'" alt="'+esc(t.title)+'" onerror="this.outerHTML=phHTML(\''+esc(t.title).replace(/'/g,"\\'")+'\')">';
@@ -254,11 +279,11 @@ function render(){
       '<div class="stat"><b>'+quero.length+'</b><span>quero assistir</span></div>'+
       '<div class="stat"><b>'+done.length+'</b><span>assistidos</span></div></div>'+
       '<div class="sect"><h2>Adicionados por último</h2><button onclick="setTab(\'catalogo\')">Ver todos os '+base.length+' ›</button></div>'+grid(recent)+
-      '<div class="sect"><h2>Pra assistir</h2><button onclick="setTab(\'quero\')">Ver todos os '+quero.length+' ›</button></div>'+grid(quero.slice(0,9))+
+      '<div class="sect"><h2>Pra assistir</h2><button onclick="setTab(\'quero\')">Ver todos os '+quero.length+' ›</button></div>'+grid(sortList(quero).slice(0,9))+
       '<div class="actions"><button class="btn ghost" onclick="setTab(\'catalogo\')">🎞️ Ver o catálogo completo ('+base.length+' títulos)</button></div>';
   }else{
     const titles={inicio:"Resultados",catalogo:"Catálogo completo",quero:"🍿 Quero assistir",assistidos:"✅ Assistidos"};
-    main.innerHTML='<h2>'+titles[tab]+' <span style="color:var(--mut);font-size:13px">'+list.length+' títulos</span></h2>'+kindChips()+grid(list);
+    main.innerHTML='<h2>'+titles[tab]+' <span style="color:var(--mut);font-size:13px">'+list.length+' títulos</span></h2>'+kindChips()+sortBar()+grid(list);
   }
   window.scrollTo(0,0);
 }
@@ -335,59 +360,130 @@ function simTitle(a,b){
   return total?2*hit/total:0;
 }
 function stripHTML(s){const d=document.createElement("div");d.innerHTML=s||"";return (d.textContent||"").replace(/\s+/g," ").trim()}
-async function lookupTVmaze(title){
-  const pick=show=>{
-    if(!show||!show.image)return null;
-    return {posterUrl:show.image.medium||show.image.original||null,
-      year:show.premiered?Number(show.premiered.slice(0,4)):null,
-      genre:(show.genres||[]).join(", ")||null,
-      synopsis:stripHTML(show.summary).slice(0,420)||null,foundTitle:show.name};
-  };
-  try{
-    const r=await fetch("https://api.tvmaze.com/singlesearch/shows?q="+encodeURIComponent(title));
-    if(r.ok){const d=await r.json();if(simTitle(title,d.name)>=0.82)return pick(d)}
-  }catch(e){}
-  try{
-    const r=await fetch("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(title));
-    if(r.ok){
-      let best=null,bs=0;
-      (await r.json()).forEach(x=>{const s=simTitle(title,x.show.name);if(s>bs){best=x.show;bs=s}});
-      if(best&&bs>=0.85)return pick(best);
-    }
-  }catch(e){}
-  return null;
+const STUDIO_SUFFIX=/\s+(disney|pixar|marvel|netflix|hbo|prime video|amazon|warner|universal|paramount|dreamworks|studio ghibli)$/i;
+function titleVariants(title){
+  const out=[];const add=v=>{v=(v||"").trim();if(v&&!out.some(x=>normTitle(x)===normTitle(v)))out.push(v)};
+  add(title);
+  let t=title.trim();
+  while(STUDIO_SUFFIX.test(t)){t=t.replace(STUDIO_SUFFIX,"").trim();add(t)}
+  add(t.normalize("NFD").replace(/[\u0300-\u036f]/g,""));
+  add(t.split(":")[0]);
+  return out;
 }
-async function lookupWiki(title,kind){
-  const q=title+(kind==="filme"?" filme":" série");
-  const url="https://pt.wikipedia.org/w/api.php?"+new URLSearchParams({
-    action:"query",generator:"search",gsrsearch:q,gsrlimit:"5",
-    prop:"pageimages|extracts",piprop:"thumbnail",pithumbsize:"500",
-    exintro:"1",explaintext:"1",exchars:"900",format:"json",origin:"*"});
-  try{
-    const r=await fetch(url);if(!r.ok)return null;
-    const d=await r.json();
-    const pages=Object.values((d.query&&d.query.pages)||{}).sort((a,b)=>(a.index||99)-(b.index||99));
-    let best=null,bs=0;
-    pages.forEach(p=>{const s=simTitle(title,p.title);if(s>bs){best=p;bs=s}});
-    if(!best||bs<0.80)return null;
-    const extract=(best.extract||"").replace(/\s+/g," ").trim();
-    const yearM=extract.match(/\((\d{4})\)/)||extract.match(/(?:lançado|estreou|exibido)[^.]{0,40}?(\d{4})/i);
-    const genreM=extract.match(/(?:filme|série|seriado|telenovela|animação)\s+(?:de|do gênero)\s+([^,.()]+)/i);
-    return {posterUrl:best.thumbnail?best.thumbnail.source.split("?")[0]:null,
-      year:yearM?Number(yearM[1]):null,
-      genre:genreM?genreM[1].trim().slice(0,60):null,
-      synopsis:extract?extract.slice(0,420):null,foundTitle:best.title};
-  }catch(e){return null}
+function scoreCand(variants,foundTitle,extract){
+  let bs=0;
+  variants.forEach(v=>{
+    bs=Math.max(bs,simTitle(v,foundTitle));
+    // título brasileiro citado no texto da página (ex.: "Enfeitiçadas" na
+    // página "Hexed (filme)") vale como casamento forte
+    const flat=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ");
+    if(extract&&flat(extract).includes(flat(v).trim())&&normTitle(v).length>=4)bs=Math.max(bs,0.9);
+  });
+  return bs;
+}
+async function wikiCands(title,kind,lang){
+  const variants=titleVariants(title),out=[];
+  const suffix=lang==="pt"?(kind==="filme"?" filme":" série"):(kind==="filme"?" film":" TV series");
+  for(const v of variants.slice(0,2)){
+    const url="https://"+lang+".wikipedia.org/w/api.php?"+new URLSearchParams({
+      action:"query",generator:"search",gsrsearch:v+suffix,gsrlimit:"6",
+      prop:"pageimages|extracts",piprop:"thumbnail",pithumbsize:"500",
+      exintro:"1",explaintext:"1",exchars:"900",format:"json",origin:"*"});
+    try{
+      const r=await fetch(url);if(!r.ok)continue;
+      const d=await r.json();
+      Object.values((d.query&&d.query.pages)||{}).forEach(pg=>{
+        if(!pg.thumbnail||!pg.thumbnail.source)return;
+        const extract=(pg.extract||"").replace(/\s+/g," ").trim();
+        const score=scoreCand(variants,pg.title,extract);
+        if(score<0.62)return;
+        const yearM=extract.match(/\((\d{4})\)/)||extract.match(/(?:lançado|estreou|exibido|released|lançou)[^.]{0,40}?(\d{4})/i)||extract.match(/\b((?:19|20)\d{2})\b/);
+        const genreM=extract.match(/(?:filme|série|seriado|telenovela|animação)\s+(?:de|do gênero)\s+([^,.()]+)/i);
+        out.push({posterUrl:pg.thumbnail.source.split("?")[0],
+          year:yearM?Number(yearM[1]):null,genre:genreM?genreM[1].trim().slice(0,60):null,
+          synopsis:extract?extract.slice(0,420):null,
+          foundTitle:pg.title.replace(/\s*\((filme|série|film|TV series)[^)]*\)\s*$/i,""),
+          source:"Wikipedia "+lang.toUpperCase(),score});
+      });
+    }catch(e){}
+  }
+  return out;
+}
+async function itunesCands(title,kind){
+  const variants=titleVariants(title),out=[];
+  for(const country of ["BR","US"]){
+    for(const v of variants.slice(0,2)){
+      const url="https://itunes.apple.com/search?"+new URLSearchParams({
+        term:v,country,media:kind==="filme"?"movie":"tvShow",
+        entity:kind==="filme"?"movie":"tvSeason",limit:"8"});
+      try{
+        const r=await fetch(url);if(!r.ok)continue;
+        const d=await r.json();
+        (d.results||[]).forEach(x=>{
+          if(!x.artworkUrl100)return;
+          const name=x.trackName||x.collectionName||"";
+          const score=scoreCand(variants,name,x.longDescription||x.shortDescription||"");
+          if(score<0.62)return;
+          out.push({posterUrl:x.artworkUrl100.replace("100x100bb","500x500bb"),
+            year:x.releaseDate?Number(x.releaseDate.slice(0,4)):null,
+            genre:x.primaryGenreName||null,
+            synopsis:(x.longDescription||x.shortDescription||"").slice(0,420)||null,
+            foundTitle:name,source:"iTunes "+country,score});
+        });
+      }catch(e){}
+    }
+  }
+  return out;
+}
+async function tvmazeCands(title){
+  const variants=titleVariants(title),out=[];
+  for(const v of variants.slice(0,2)){
+    try{
+      const r=await fetch("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(v));
+      if(!r.ok)continue;
+      (await r.json()).forEach(x=>{
+        const show=x.show;if(!show||!show.image)return;
+        const score=scoreCand(variants,show.name,stripHTML(show.summary));
+        if(score<0.62)return;
+        out.push({posterUrl:show.image.medium||show.image.original||null,
+          year:show.premiered?Number(show.premiered.slice(0,4)):null,
+          genre:(show.genres||[]).join(", ")||null,
+          synopsis:stripHTML(show.summary).slice(0,420)||null,
+          foundTitle:show.name,source:"TVmaze",score});
+      });
+    }catch(e){}
+  }
+  return out;
+}
+async function lookupCandidates(title,kind){
+  const jobs=[wikiCands(title,kind,"pt"),wikiCands(title,kind,"en"),
+    itunesCands(title,kind),tvmazeCands(title)];
+  const all=(await Promise.all(jobs)).flat().filter(c=>c.posterUrl);
+  all.sort((a,b)=>b.score-a.score);
+  const seen=new Set(),out=[];
+  for(const c of all){
+    const k=c.posterUrl.split("?")[0];
+    if(seen.has(k))continue;seen.add(k);out.push(c);
+    if(out.length>=6)break;
+  }
+  return out;
 }
 async function lookupInfo(title,kind){
-  let info=null;
-  if(kind==="serie")info=await lookupTVmaze(title);
-  if(!info||!info.posterUrl){
-    const w=await lookupWiki(title,kind);
-    if(w)info=info?{posterUrl:info.posterUrl||w.posterUrl,year:info.year||w.year,
-      genre:info.genre||w.genre,synopsis:info.synopsis||w.synopsis,foundTitle:info.foundTitle}:w;
-  }
-  return info;
+  const c=await lookupCandidates(title,kind);
+  return c.length?c[0]:null;
+}
+let pendingCands=[];
+function pickCand(i){
+  pendingInfo=pendingCands[i]||null;
+  document.querySelectorAll(".cand").forEach((b,j)=>b.classList.toggle("on",j===i));
+  const pv=document.getElementById("addPreview");
+  if(pv&&pendingInfo)pv.innerHTML=previewHTML(pendingTitle,pendingInfo);
+}
+function previewHTML(title,info){
+  return '<div class="pp">'+(info.posterUrl?'<img src="'+esc(info.posterUrl)+'" alt="">':phHTML(title))+'</div>'+
+    '<div><b>'+esc(title)+'</b><div class="pm">'+(info.year?info.year+" · ":"")+(addKind==="serie"?"📺 Série":"🎬 Filme")+(info.genre?" · "+esc(info.genre):"")+'<br>Lista de '+OWNERS[addOwner]+
+    (info.foundTitle&&normTitle(info.foundTitle)!==normTitle(title)?'<br>Achado como: '+esc(info.foundTitle):"")+'</div>'+
+    (info.synopsis?'<p>'+esc(info.synopsis)+'</p>':'<p style="color:var(--mut)">Sem sinopse encontrada.</p>')+'</div>';
 }
 function openAdd(){
   pendingInfo=null;pendingTitle="";
@@ -426,15 +522,21 @@ async function searchAdd(){
   btn.disabled=true;btn.textContent="🔎 Buscando capa e informações…";
   box.innerHTML="";
   pendingTitle=title;
-  pendingInfo=await lookupInfo(title,addKind);
+  pendingCands=await lookupCandidates(title,addKind);
+  pendingInfo=pendingCands[0]||null;
   btn.disabled=false;btn.textContent="🔎 Buscar de novo";
   const info=pendingInfo;
-  const preview=info?
-    '<div class="preview"><div class="pp">'+(info.posterUrl?'<img src="'+esc(info.posterUrl)+'" alt="">':phHTML(title))+'</div>'+
-    '<div><b>'+esc(title)+'</b><div class="pm">'+(info.year?info.year+" · ":"")+(addKind==="serie"?"📺 Série":"🎬 Filme")+(info.genre?" · "+esc(info.genre):"")+'<br>Lista de '+OWNERS[addOwner]+'</div>'+
-    (info.synopsis?'<p>'+esc(info.synopsis)+'</p>':'<p style="color:var(--mut)">Sem sinopse encontrada.</p>')+'</div></div>'
-    :'<div class="warn">Não achei capa confiável pra <b>'+esc(title)+'</b> — pode ser nome diferente ou título novo demais. Dá pra salvar mesmo assim, com capa provisória, e a capa entra depois.</div>';
-  box.innerHTML=preview+
+  let html="";
+  if(info){
+    html='<div class="preview" id="addPreview">'+previewHTML(title,info)+'</div>';
+    if(pendingCands.length>1){
+      html+='<label>Capas encontradas — toca na certa</label><div class="cands">'+
+        pendingCands.map((c,i)=>'<button type="button" class="cand'+(i===0?" on":"")+'" onclick="pickCand('+i+')"><img src="'+esc(c.posterUrl)+'" alt=""><small>'+esc(c.foundTitle||title)+(c.year?" · "+c.year:"")+'<br>'+esc(c.source||"")+'</small></button>').join("")+'</div>';
+    }
+  }else{
+    html='<div class="warn">Não achei capa pra <b>'+esc(title)+'</b> nas fontes (Wikipedia, iTunes, TVmaze). Confere se o nome está certinho — ou salva mesmo assim, com capa provisória, e a capa entra depois.</div>';
+  }
+  box.innerHTML=html+
     '<div class="actions"><button class="btn red" id="addSave" onclick="saveAdd()">✅ Salvar na lista de '+OWNERS[addOwner]+'</button></div>';
 }
 async function saveAdd(){
