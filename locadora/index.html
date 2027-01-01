@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Locadora dos Salvos</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b0b10;--card:#17171f;--card2:#1f1f2a;--txt:#f5f5f7;--mut:#a7a7b3;--red:#e50914;--gold:#f5c518;--line:#262633}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:78px}
+header{position:sticky;top:0;z-index:20;background:rgba(11,11,16,.94);backdrop-filter:blur(8px);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.logo{font-size:23px;font-weight:800;letter-spacing:.2px}
+.logo span{color:var(--red)}
+.sub{color:var(--mut);font-size:12.5px;margin-top:2px}
+.owners{display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.owners::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
+.chip small{color:var(--mut);font-weight:500}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip.on small{color:#ffd7d9}
+.search{display:flex;gap:8px;margin-top:10px}
+.search input{flex:1;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 14px;font-size:15px;outline:none;min-width:0}
+.search input:focus{border-color:var(--red)}
+.dice{background:var(--gold);color:#111;border:0;border-radius:12px;padding:0 14px;font-size:14px;font-weight:800}
+main{padding:14px 14px 4px}
+h2{font-size:17px;margin:14px 2px 10px}
+.hero{background:linear-gradient(135deg,#3a0d12,#17171f 60%);border:1px solid var(--line);border-radius:16px;padding:16px}
+.hero b{font-size:17px}
+.hero p{color:var(--mut);margin:6px 0 12px;font-size:14px;line-height:1.45}
+.hero button{background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:15px;width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{font-size:20px;display:block}
+.stat span{color:var(--mut);font-size:12px}
+.kinds{display:flex;gap:8px;margin:4px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:820px){.grid{grid-template-columns:repeat(6,1fr)}}
+.item{background:none;border:0;color:var(--txt);text-align:left;padding:0;cursor:pointer}
+.poster{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#2a2a3a,#14141c);border:1px solid var(--line)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;text-align:center}
+.ph .clap{font-size:30px}
+.ph b{font-size:13px;line-height:1.3}
+.badge{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.72);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 8px}
+.badge.done{background:#1d7a35}
+.tname{font-size:13px;font-weight:600;line-height:1.3;margin-top:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tmeta{color:var(--mut);font-size:11.5px;margin-top:2px}
+.empty{color:var(--mut);text-align:center;padding:44px 20px;line-height:1.5}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(16,16,22,.97);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;color:var(--mut);padding:9px 2px 8px;font-size:11.5px;font-weight:600}
+nav button .ic{display:block;font-size:20px;margin-bottom:2px}
+nav button.on{color:#fff}
+nav button.on .ic{color:var(--red)}
+#detail{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;display:none}
+#detail.open{display:block}
+.dhero{position:relative}
+.dhero img{width:100%;height:52vh;object-fit:cover;object-position:top;display:block;background:#1a1a24}
+.dhero .fade{position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,var(--bg))}
+.back{position:absolute;top:14px;left:14px;z-index:2;background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:999px;width:42px;height:42px;font-size:20px}
+.dbody{padding:0 18px 34px;margin-top:-46px;position:relative}
+.dbody h1{font-size:26px;margin:0 0 8px;line-height:1.2}
+.meta{color:var(--mut);font-size:14px;line-height:1.6}
+.meta b{color:var(--txt)}
+.syn{line-height:1.6;font-size:15.5px;color:#e8e8ee}
+.stars{font-size:32px;letter-spacing:4px;margin:14px 0 4px}
+.stars button{background:none;border:0;color:#444452;font-size:32px;padding:0 1px}
+.stars button.on{color:var(--gold)}
+.actions{display:grid;gap:10px;margin-top:18px}
+.btn{border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:#111;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;z-index:60;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🎬 Locadora <span>dos Salvos</span></div>
+  <div class="sub">Filmes e séries da família, pra assistir no CineVS · <span id="sync">carregando…</span></div>
+  <div class="owners" id="owners"></div>
+  <div class="search">
+    <input id="q" type="search" placeholder="🔎 Buscar título..." autocomplete="off">
+    <button class="dice" id="dice" title="Sortear o que assistir hoje">🎲 Hoje</button>
+  </div>
+</header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="detail"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+
+let TITLES=[];
+const SB_URL="https://gepggshkuwtsslavtefd.supabase.co",SB_KEY="sb_publishable_wvSXKeenQZ0bQML1D5MFTg_T7MGukDB";
+const DATA_BASES=["","https://raw.githubusercontent.com/krsitessjc/magia-tarefas/main/locadora/"];
+async function fetchJSON(name){
+  for(const b of DATA_BASES){
+    try{const r=await fetch(b+name+"?t="+Date.now(),{cache:"no-store"});if(r.ok)return await r.json()}catch(e){}
+  }
+  return null;
+}
+async function sbEstado(){
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/locadora_estado?select=id,status,rating",
+      {headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+    if(!r.ok)return null;
+    const rows=await r.json();const m={};
+    rows.forEach(x=>{m[x.id]={status:x.status,rating:x.rating}});
+    return m;
+  }catch(e){return null}
+}
+async function pushEstado(id){
+  const v=local[id];if(!v)return;
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/locadora_estado",{method:"POST",
+      headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",
+        Prefer:"resolution=merge-duplicates"},
+      body:JSON.stringify({id:String(id),status:v.status||null,rating:v.rating||null,
+        updated_at:new Date().toISOString()})});
+    if(r.ok)setSync("☁️ sincronizado");
+  }catch(e){}
+}
+function setSync(m){const el=document.getElementById("sync");if(el)el.textContent=m}
+async function boot(){
+  document.getElementById("main").innerHTML='<div class="empty">🎬 Carregando a locadora…</div>';
+  const t=await fetchJSON("titles.json");
+  if(t&&t.length)TITLES=t;
+  const seed=await fetchJSON("estado.json");
+  if(seed)Object.keys(seed).forEach(k=>{if(!local[k])local[k]=seed[k]});
+  const remote=await sbEstado();
+  if(remote){Object.assign(local,remote);save();setSync("☁️ sincronizado")}
+  else setSync("📱 status neste aparelho");
+  if(!TITLES.length){document.getElementById("main").innerHTML='<div class="empty">Sem internet pra carregar os títulos.<br>Confere a conexão e abre de novo 😉</div>';return}
+  render();
+}
+const OWNERS={todos:"Todos",angelo:"Angelo",katty:"Katty",cristina:"Cristina"};
+const TABS=[["inicio","🏠","Início"],["catalogo","🎞️","Catálogo"],["quero","🍿","Quero assistir"],["assistidos","✅","Assistidos"]];
+let tab="inicio",owner="todos",kind="todos",query="";
+const LS="locadora-salvos-v1";
+let local={};try{local=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(local))}catch(e){}}
+function st(t){return (local[t.id]&&local[t.id].status)||t.status||"quero"}
+function rating(t){return (local[t.id]&&local[t.id].rating)||t.rating||0}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(m){const el=document.getElementById("toast");el.textContent=m;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(()=>el.style.display="none",2200)}
+function filtered(){
+  return TITLES.filter(t=>
+    (owner==="todos"||t.owner===owner)&&
+    (kind==="todos"||t.kind===kind)&&
+    (tab==="inicio"||tab==="catalogo"||st(t)===tab.replace("assistidos","assistido"))&&
+    (!query||t.title.toLowerCase().includes(query)));
+}
+function posterHTML(t,big){
+  if(t.posterUrl)return '<img loading="lazy" src="'+esc(t.posterUrl)+'" alt="'+esc(t.title)+'" onerror="this.outerHTML=phHTML(\''+esc(t.title).replace(/'/g,"\\'")+'\')">';
+  return phHTML(t.title);
+}
+function phHTML(title){return '<div class="ph"><div class="clap">🎬</div><b>'+esc(title)+'</b></div>'}
+function card(t){
+  const done=st(t)==="assistido";
+  return '<button class="item" onclick="openDetail('+t.id+')"><div class="poster">'+posterHTML(t)+
+    '<span class="badge'+(done?" done":"")+'">'+(done?"✅ Assistido":(t.kind==="serie"?"Série":"Filme"))+'</span></div>'+
+    '<div class="tname">'+esc(t.title)+'</div><div class="tmeta">'+(t.year||"")+(t.year?" · ":"")+OWNERS[t.owner]+(rating(t)?" · ⭐"+rating(t):"")+'</div></button>';
+}
+function grid(list){
+  if(!list.length)return '<div class="empty">Nada por aqui com esse filtro.<br>Troca a lista ou limpa a busca 😉</div>';
+  return '<div class="grid">'+list.map(card).join("")+'</div>';
+}
+function kindChips(){
+  return '<div class="kinds">'+[["todos","Todos"],["filme","🎬 Filmes"],["serie","📺 Séries"]].map(([k,l])=>
+    '<button class="chip'+(kind===k?" on":"")+'" onclick="setKind(\''+k+'\')">'+l+'</button>').join("")+'</div>';
+}
+function render(){
+  document.getElementById("owners").innerHTML=Object.keys(OWNERS).map(o=>{
+    const n=o==="todos"?TITLES.length:TITLES.filter(t=>t.owner===o).length;
+    return '<button class="chip'+(owner===o?" on":"")+'" onclick="setOwner(\''+o+'\')">'+OWNERS[o]+' <small>'+n+'</small></button>';
+  }).join("");
+  document.getElementById("nav").innerHTML=TABS.map(([k,ic,l])=>
+    '<button class="'+(tab===k?"on":"")+'" onclick="setTab(\''+k+'\')"><span class="ic">'+ic+'</span>'+l+'</button>').join("");
+  const main=document.getElementById("main"),list=filtered();
+  if(tab==="inicio"&&!query){
+    const base=TITLES.filter(t=>owner==="todos"||t.owner===owner);
+    const quero=base.filter(t=>st(t)==="quero"),done=base.filter(t=>st(t)==="assistido");
+    const recent=base.slice().sort((a,b)=>b.id-a.id).slice(0,9);
+    main.innerHTML='<div class="hero"><b>🍿 O que assistir hoje?</b><p>Não sabe o que escolher da lista '+(owner==="todos"?"da família":"de "+OWNERS[owner])+'? Deixa a sorte decidir.</p>'+
+      '<button onclick="draw()">🎲 Sortear um título</button></div>'+
+      '<div class="stats"><div class="stat"><b>'+base.length+'</b><span>títulos</span></div>'+
+      '<div class="stat"><b>'+quero.length+'</b><span>quero assistir</span></div>'+
+      '<div class="stat"><b>'+done.length+'</b><span>assistidos</span></div></div>'+
+      '<h2>Adicionados por último</h2>'+grid(recent)+
+      '<h2>Pra assistir</h2>'+grid(quero.slice(0,9));
+  }else{
+    const titles={inicio:"Resultados",catalogo:"Catálogo completo",quero:"🍿 Quero assistir",assistidos:"✅ Assistidos"};
+    main.innerHTML='<h2>'+titles[tab]+' <span style="color:var(--mut);font-size:13px">'+list.length+' títulos</span></h2>'+kindChips()+grid(list);
+  }
+  window.scrollTo(0,0);
+}
+function setTab(k){tab=k;render()}
+function setOwner(o){owner=o;render()}
+function setKind(k){kind=k;render()}
+document.getElementById("q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();render()});
+function draw(){
+  let pool=filtered().filter(t=>st(t)==="quero");
+  if(!pool.length)pool=filtered();
+  if(!pool.length){toast("Nada pra sortear nesse filtro");return}
+  openDetail(pool[Math.floor(Math.random()*pool.length)].id,true);
+}
+document.getElementById("dice").addEventListener("click",draw);
+let current=null;
+function openDetail(id,drawn){
+  const t=TITLES.find(x=>x.id===id);if(!t)return;current=t;
+  const done=st(t)==="assistido",r=rating(t);
+  const d=document.getElementById("detail");
+  d.innerHTML='<div class="dhero"><button class="back" onclick="closeDetail()">←</button>'+
+    (t.posterUrl?'<img src="'+esc(t.posterUrl)+'" alt="">':'<div style="height:52vh;display:flex;align-items:center;justify-content:center;font-size:80px;background:#1a1a24">🎬</div>')+
+    '<div class="fade"></div></div><div class="dbody">'+
+    (drawn?'<div style="color:var(--gold);font-weight:800;margin-bottom:6px">🎲 Sorteado pra hoje!</div>':"")+
+    '<h1>'+esc(t.title)+'</h1>'+
+    '<div class="meta">'+(t.year?"<b>"+t.year+"</b> · ":"")+(t.kind==="serie"?"📺 Série":"🎬 Filme")+(t.genre?" · "+esc(t.genre):"")+'<br>'+
+    'Lista de <b>'+OWNERS[t.owner]+'</b> · '+(t.source==="instagram"?"salvo do Instagram":"biblioteca do CineVS")+' · '+(done?"✅ assistido":"🍿 quero assistir")+'</div>'+
+    (t.synopsis?'<p class="syn">'+esc(t.synopsis)+'</p>':'<p class="syn" style="color:var(--mut)">Sem sinopse cadastrada ainda.</p>')+
+    '<div class="stars">'+[1,2,3,4,5].map(n=>'<button class="'+(n<=r?"on":"")+'" onclick="setRating('+n+')">★</button>').join("")+'</div>'+
+    '<div style="color:var(--mut);font-size:13px">'+(r?"Sua nota: "+r+" de 5":"Toque nas estrelas pra dar sua nota")+'</div>'+
+    '<div class="actions">'+
+    '<button class="btn red" onclick="toggleStatus()">'+(done?"🍿 Voltar pra quero assistir":"✅ Marcar como assistido")+'</button>'+
+    '<button class="btn ghost" onclick="copyName()">📋 Copiar nome pra buscar no CineVS</button>'+
+    (drawn?'<button class="btn ghost" onclick="draw()">🎲 Sortear outro</button>':"")+
+    '</div></div>';
+  d.classList.add("open");d.scrollTop=0;
+}
+function closeDetail(){document.getElementById("detail").classList.remove("open");current=null;render()}
+function toggleStatus(){
+  if(!current)return;
+  local[current.id]=local[current.id]||{};
+  local[current.id].status=st(current)==="assistido"?"quero":"assistido";
+  save();pushEstado(current.id);toast(local[current.id].status==="assistido"?"✅ Marcado como assistido":"🍿 Voltou pra quero assistir");
+  openDetail(current.id);
+}
+function setRating(n){
+  if(!current)return;
+  local[current.id]=local[current.id]||{};
+  local[current.id].rating=rating(current)===n?0:n;
+  save();pushEstado(current.id);openDetail(current.id);
+}
+function copyName(){
+  if(!current)return;
+  const name=current.title;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(name).then(()=>toast("📋 Nome copiado: "+name)).catch(()=>fallbackCopy(name));
+  }else fallbackCopy(name);
+}
+function fallbackCopy(name){
+  const ta=document.createElement("textarea");ta.value=name;document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy");toast("📋 Nome copiado: "+name)}catch(e){toast(name)}
+  ta.remove();
+}
+boot();
+</script>
+</body>
+</html>
