@@ -14,7 +14,7 @@ create table if not exists public.locadora_manuais (
   id text primary key,
   title text not null,
   kind text check (kind in ('filme','serie')),
-  owner text check (owner in ('angelo','katty','cristina')),
+  owner text check (owner in ('angelo','katty','cristina','kelly')),
   poster_url text,
   year int,
   genre text,

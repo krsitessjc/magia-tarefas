@@ -24,6 +24,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,11,16,.94);backdrop-f
 .dice{background:var(--gold);color:#111;border:0;border-radius:12px;padding:0 14px;font-size:14px;font-weight:800}
 main{padding:14px 14px 4px}
 h2{font-size:17px;margin:14px 2px 10px}
+.sect{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:14px 2px 10px}
+.sect h2{margin:0}
+.sect button{background:none;border:0;color:var(--red);font-size:13.5px;font-weight:800;padding:4px 0;white-space:nowrap}
 .hero{background:linear-gradient(135deg,#3a0d12,#17171f 60%);border:1px solid var(--line);border-radius:16px;padding:16px}
 .hero b{font-size:17px}
 .hero p{color:var(--mut);margin:6px 0 12px;font-size:14px;line-height:1.45}
@@ -197,7 +200,7 @@ async function boot(){
   if(!TITLES.length){document.getElementById("main").innerHTML='<div class="empty">Sem internet pra carregar os títulos.<br>Confere a conexão e abre de novo 😉</div>';return}
   render();
 }
-const OWNERS={todos:"Todos",angelo:"Angelo",katty:"Katty",cristina:"Cristina"};
+const OWNERS={todos:"Todos",angelo:"Angelo",katty:"Katty",cristina:"Cristina",kelly:"Kelly"};
 const TABS=[["inicio","🏠","Início"],["catalogo","🎞️","Catálogo"],["quero","🍿","Quero assistir"],["assistidos","✅","Assistidos"]];
 let tab="inicio",owner="todos",kind="todos",query="";
 const LS="locadora-salvos-v1";
@@ -250,8 +253,9 @@ function render(){
       '<div class="stats"><div class="stat"><b>'+base.length+'</b><span>títulos</span></div>'+
       '<div class="stat"><b>'+quero.length+'</b><span>quero assistir</span></div>'+
       '<div class="stat"><b>'+done.length+'</b><span>assistidos</span></div></div>'+
-      '<h2>Adicionados por último</h2>'+grid(recent)+
-      '<h2>Pra assistir</h2>'+grid(quero.slice(0,9));
+      '<div class="sect"><h2>Adicionados por último</h2><button onclick="setTab(\'catalogo\')">Ver todos os '+base.length+' ›</button></div>'+grid(recent)+
+      '<div class="sect"><h2>Pra assistir</h2><button onclick="setTab(\'quero\')">Ver todos os '+quero.length+' ›</button></div>'+grid(quero.slice(0,9))+
+      '<div class="actions"><button class="btn ghost" onclick="setTab(\'catalogo\')">🎞️ Ver o catálogo completo ('+base.length+' títulos)</button></div>';
   }else{
     const titles={inicio:"Resultados",catalogo:"Catálogo completo",quero:"🍿 Quero assistir",assistidos:"✅ Assistidos"};
     main.innerHTML='<h2>'+titles[tab]+' <span style="color:var(--mut);font-size:13px">'+list.length+' títulos</span></h2>'+kindChips()+grid(list);
@@ -394,7 +398,7 @@ function openAdd(){
     '<label>Nome do filme ou série</label>'+
     '<input type="text" id="addTitle" placeholder="Ex.: Logan" autocomplete="off">'+
     '<label>Lista de</label><div class="seg" id="addOwners">'+
-    ["angelo","katty","cristina"].map(o=>'<button data-o="'+o+'" class="'+(addOwner===o?"on":"")+'" onclick="setAddOwner(\''+o+'\')">'+OWNERS[o]+'</button>').join("")+'</div>'+
+    ["angelo","katty","cristina","kelly"].map(o=>'<button data-o="'+o+'" class="'+(addOwner===o?"on":"")+'" onclick="setAddOwner(\''+o+'\')">'+OWNERS[o]+'</button>').join("")+'</div>'+
     '<label>Tipo</label><div class="seg" id="addKinds">'+
     [["filme","🎬 Filme"],["serie","📺 Série"]].map(([k,l])=>'<button data-k="'+k+'" class="'+(addKind===k?"on":"")+'" onclick="setAddKind(\''+k+'\')">'+l+'</button>').join("")+'</div>'+
     '<div id="addResult"></div>'+

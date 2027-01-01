@@ -1,6 +1,6 @@
 # Locadora dos Salvos — versão online
 
-Filmes e séries da família (Angelo, Katty, Cristina) pra assistir no CineVS.
+Filmes e séries da família (Angelo, Katty, Cristina, Kelly) pra assistir no CineVS.
 Esta pasta é a fonte online do app: o APK Android abre esta página numa
 WebView, então título novo publicado aqui aparece no celular sozinho, sem
 instalar APK novo (igual Magia & Tarefas e Mercado de Casa).
@@ -19,7 +19,7 @@ instalar APK novo (igual Magia & Tarefas e Mercado de Casa).
   devolve as marcações pro Space. Sem a tabela, o app mostra
   "📱 status neste aparelho" e nada quebra.
 
-- Botão **+** (adicionar manual): nome + dono (Angelo/Katty/Cristina) +
+- Botão **+** (adicionar manual): nome + dono (Angelo/Katty/Cristina/Kelly) +
   tipo (filme/série). Ao buscar, o próprio app procura capa e informações
   na hora — TVmaze pra série, Wikipedia PT pra filme, só com casamento de
   título confiável; ambíguo salva sem capa (placeholder) em vez de capa
