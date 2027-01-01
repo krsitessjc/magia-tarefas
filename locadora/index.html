@@ -70,7 +70,28 @@ nav button.on .ic{color:var(--red)}
 .btn{border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800}
 .btn.red{background:var(--red);color:#fff}
 .btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:#111;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;z-index:60;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:#111;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;z-index:60;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap;max-width:92vw;text-overflow:ellipsis;overflow:hidden}
+.fab{position:fixed;right:16px;bottom:92px;z-index:35;width:60px;height:60px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:34px;font-weight:300;line-height:1;box-shadow:0 10px 28px rgba(0,0,0,.55);cursor:pointer}
+#addmodal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center}
+#addmodal.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sheet h2{margin:0 0 4px;font-size:20px}
+.sheet .hint{color:var(--mut);font-size:13.5px;line-height:1.45;margin:0 0 14px}
+.sheet label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:14px 0 6px}
+.sheet input[type=text]{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px 14px;font-size:16px;outline:none}
+.sheet input[type=text]:focus{border-color:var(--red)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:12px;padding:11px 6px;font-size:14.5px;font-weight:700;min-width:92px}
+.seg button.on{background:var(--red);border-color:var(--red);color:#fff}
+.preview{display:flex;gap:14px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:16px}
+.preview .pp{flex:0 0 84px;width:84px;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#2a2a3a,#14141c);position:relative}
+.preview .pp img{width:100%;height:100%;object-fit:cover;display:block}
+.preview b{font-size:16px;line-height:1.3}
+.preview .pm{color:var(--mut);font-size:13px;margin:4px 0 6px;line-height:1.5}
+.preview p{margin:0;font-size:13.5px;line-height:1.5;color:#e8e8ee;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.warn{background:#3a2a0d;border:1px solid #6b4e12;color:#ffd98a;border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.45;margin-top:14px}
+.sheet .actions{margin-top:16px}
+.btn[disabled]{opacity:.55}
 </style>
 </head>
 <body>
@@ -86,6 +107,8 @@ nav button.on .ic{color:var(--red)}
 <main id="main"></main>
 <nav id="nav"></nav>
 <div id="detail"></div>
+<button class="fab" id="fab" title="Adicionar filme ou série" aria-label="Adicionar filme ou série">+</button>
+<div id="addmodal"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -121,10 +144,51 @@ async function pushEstado(id){
   }catch(e){}
 }
 function setSync(m){const el=document.getElementById("sync");if(el)el.textContent=m}
+function normTitle(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\(.*?\)/g," ").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function dupKey(t){return normTitle(t.title)+"|"+t.owner}
+const LSM="locadora-manuais-v1";
+let localManuais=[];try{localManuais=JSON.parse(localStorage.getItem(LSM)||"[]")}catch(e){}
+function saveManuais(){try{localStorage.setItem(LSM,JSON.stringify(localManuais))}catch(e){}}
+function mergeManuais(rows){
+  const ids=new Set(TITLES.map(t=>String(t.id))),keys=new Set(TITLES.map(dupKey));
+  (rows||[]).forEach(r=>{
+    if(!r||!r.title||!r.owner)return;
+    const t={id:String(r.id),title:r.title,kind:r.kind||"filme",owner:r.owner,source:"manual",
+      status:r.status||"quero",year:r.year||null,genre:r.genre||null,synopsis:r.synopsis||null,
+      rating:r.rating||null,posterUrl:r.posterUrl||r.poster_url||null,createdAt:r.createdAt||r.created_at||null};
+    if(ids.has(t.id)||keys.has(dupKey(t)))return;
+    TITLES.push(t);ids.add(t.id);keys.add(dupKey(t));
+  });
+}
+async function sbManuais(){
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/locadora_manuais?select=id,title,kind,owner,poster_url,year,genre,synopsis,created_at&order=created_at.asc",
+      {headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+    if(!r.ok)return null;
+    return await r.json();
+  }catch(e){return null}
+}
+async function pushManual(t){
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/locadora_manuais",{method:"POST",
+      headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",
+        Prefer:"resolution=merge-duplicates"},
+      body:JSON.stringify({id:String(t.id),title:t.title,kind:t.kind,owner:t.owner,
+        poster_url:t.posterUrl||null,year:t.year||null,genre:t.genre||null,synopsis:t.synopsis||null})});
+    return r.ok;
+  }catch(e){return false}
+}
 async function boot(){
   document.getElementById("main").innerHTML='<div class="empty">🎬 Carregando a locadora…</div>';
   const t=await fetchJSON("titles.json");
   if(t&&t.length)TITLES=t;
+  mergeManuais(localManuais);
+  const remoteManuais=await sbManuais();
+  if(remoteManuais){
+    mergeManuais(remoteManuais);
+    const remoteIds=new Set(remoteManuais.map(r=>String(r.id)));
+    for(const m of localManuais){if(!remoteIds.has(String(m.id)))await pushManual(m)}
+  }
   const seed=await fetchJSON("estado.json");
   if(seed)Object.keys(seed).forEach(k=>{if(!local[k])local[k]=seed[k]});
   const remote=await sbEstado();
@@ -157,7 +221,7 @@ function posterHTML(t,big){
 function phHTML(title){return '<div class="ph"><div class="clap">🎬</div><b>'+esc(title)+'</b></div>'}
 function card(t){
   const done=st(t)==="assistido";
-  return '<button class="item" onclick="openDetail('+t.id+')"><div class="poster">'+posterHTML(t)+
+  return '<button class="item" onclick="openDetail(\''+esc(String(t.id))+'\')"><div class="poster">'+posterHTML(t)+
     '<span class="badge'+(done?" done":"")+'">'+(done?"✅ Assistido":(t.kind==="serie"?"Série":"Filme"))+'</span></div>'+
     '<div class="tname">'+esc(t.title)+'</div><div class="tmeta">'+(t.year||"")+(t.year?" · ":"")+OWNERS[t.owner]+(rating(t)?" · ⭐"+rating(t):"")+'</div></button>';
 }
@@ -180,7 +244,7 @@ function render(){
   if(tab==="inicio"&&!query){
     const base=TITLES.filter(t=>owner==="todos"||t.owner===owner);
     const quero=base.filter(t=>st(t)==="quero"),done=base.filter(t=>st(t)==="assistido");
-    const recent=base.slice().sort((a,b)=>b.id-a.id).slice(0,9);
+    const recent=base.slice().sort((a,b)=>((Date.parse(b.createdAt||0)||0)-(Date.parse(a.createdAt||0)||0))||((Number(b.id)||0)-(Number(a.id)||0))).slice(0,9);
     main.innerHTML='<div class="hero"><b>🍿 O que assistir hoje?</b><p>Não sabe o que escolher da lista '+(owner==="todos"?"da família":"de "+OWNERS[owner])+'? Deixa a sorte decidir.</p>'+
       '<button onclick="draw()">🎲 Sortear um título</button></div>'+
       '<div class="stats"><div class="stat"><b>'+base.length+'</b><span>títulos</span></div>'+
@@ -207,7 +271,7 @@ function draw(){
 document.getElementById("dice").addEventListener("click",draw);
 let current=null;
 function openDetail(id,drawn){
-  const t=TITLES.find(x=>x.id===id);if(!t)return;current=t;
+  const t=TITLES.find(x=>String(x.id)===String(id));if(!t)return;current=t;
   const done=st(t)==="assistido",r=rating(t);
   const d=document.getElementById("detail");
   d.innerHTML='<div class="dhero"><button class="back" onclick="closeDetail()">←</button>'+
@@ -216,7 +280,7 @@ function openDetail(id,drawn){
     (drawn?'<div style="color:var(--gold);font-weight:800;margin-bottom:6px">🎲 Sorteado pra hoje!</div>':"")+
     '<h1>'+esc(t.title)+'</h1>'+
     '<div class="meta">'+(t.year?"<b>"+t.year+"</b> · ":"")+(t.kind==="serie"?"📺 Série":"🎬 Filme")+(t.genre?" · "+esc(t.genre):"")+'<br>'+
-    'Lista de <b>'+OWNERS[t.owner]+'</b> · '+(t.source==="instagram"?"salvo do Instagram":"biblioteca do CineVS")+' · '+(done?"✅ assistido":"🍿 quero assistir")+'</div>'+
+    'Lista de <b>'+OWNERS[t.owner]+'</b> · '+(t.source==="instagram"?"salvo do Instagram":t.source==="manual"?"adicionado manualmente":"biblioteca do CineVS")+' · '+(done?"✅ assistido":"🍿 quero assistir")+'</div>'+
     (t.synopsis?'<p class="syn">'+esc(t.synopsis)+'</p>':'<p class="syn" style="color:var(--mut)">Sem sinopse cadastrada ainda.</p>')+
     '<div class="stars">'+[1,2,3,4,5].map(n=>'<button class="'+(n<=r?"on":"")+'" onclick="setRating('+n+')">★</button>').join("")+'</div>'+
     '<div style="color:var(--mut);font-size:13px">'+(r?"Sua nota: "+r+" de 5":"Toque nas estrelas pra dar sua nota")+'</div>'+
@@ -253,6 +317,142 @@ function fallbackCopy(name){
   ta.select();try{document.execCommand("copy");toast("📋 Nome copiado: "+name)}catch(e){toast(name)}
   ta.remove();
 }
+/* ---------- Adicionar manualmente com busca de capa/info ---------- */
+let addOwner="angelo",addKind="filme",pendingInfo=null,pendingTitle="";
+function simTitle(a,b){
+  a=normTitle(a);b=normTitle(b);
+  if(!a||!b)return 0;
+  if(a===b)return 1;
+  if(a.includes(b)||b.includes(a))return 0.92;
+  const bg=s=>{const m=new Map();for(let i=0;i<s.length-1;i++){const g=s.slice(i,i+2);m.set(g,(m.get(g)||0)+1)}return m};
+  const A=bg(a),B=bg(b);let hit=0,total=0;
+  A.forEach((n,g)=>{total+=n;hit+=Math.min(n,B.get(g)||0)});
+  B.forEach(n=>{total+=n});
+  return total?2*hit/total:0;
+}
+function stripHTML(s){const d=document.createElement("div");d.innerHTML=s||"";return (d.textContent||"").replace(/\s+/g," ").trim()}
+async function lookupTVmaze(title){
+  const pick=show=>{
+    if(!show||!show.image)return null;
+    return {posterUrl:show.image.medium||show.image.original||null,
+      year:show.premiered?Number(show.premiered.slice(0,4)):null,
+      genre:(show.genres||[]).join(", ")||null,
+      synopsis:stripHTML(show.summary).slice(0,420)||null,foundTitle:show.name};
+  };
+  try{
+    const r=await fetch("https://api.tvmaze.com/singlesearch/shows?q="+encodeURIComponent(title));
+    if(r.ok){const d=await r.json();if(simTitle(title,d.name)>=0.82)return pick(d)}
+  }catch(e){}
+  try{
+    const r=await fetch("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(title));
+    if(r.ok){
+      let best=null,bs=0;
+      (await r.json()).forEach(x=>{const s=simTitle(title,x.show.name);if(s>bs){best=x.show;bs=s}});
+      if(best&&bs>=0.85)return pick(best);
+    }
+  }catch(e){}
+  return null;
+}
+async function lookupWiki(title,kind){
+  const q=title+(kind==="filme"?" filme":" série");
+  const url="https://pt.wikipedia.org/w/api.php?"+new URLSearchParams({
+    action:"query",generator:"search",gsrsearch:q,gsrlimit:"5",
+    prop:"pageimages|extracts",piprop:"thumbnail",pithumbsize:"500",
+    exintro:"1",explaintext:"1",exchars:"900",format:"json",origin:"*"});
+  try{
+    const r=await fetch(url);if(!r.ok)return null;
+    const d=await r.json();
+    const pages=Object.values((d.query&&d.query.pages)||{}).sort((a,b)=>(a.index||99)-(b.index||99));
+    let best=null,bs=0;
+    pages.forEach(p=>{const s=simTitle(title,p.title);if(s>bs){best=p;bs=s}});
+    if(!best||bs<0.80)return null;
+    const extract=(best.extract||"").replace(/\s+/g," ").trim();
+    const yearM=extract.match(/\((\d{4})\)/)||extract.match(/(?:lançado|estreou|exibido)[^.]{0,40}?(\d{4})/i);
+    const genreM=extract.match(/(?:filme|série|seriado|telenovela|animação)\s+(?:de|do gênero)\s+([^,.()]+)/i);
+    return {posterUrl:best.thumbnail?best.thumbnail.source.split("?")[0]:null,
+      year:yearM?Number(yearM[1]):null,
+      genre:genreM?genreM[1].trim().slice(0,60):null,
+      synopsis:extract?extract.slice(0,420):null,foundTitle:best.title};
+  }catch(e){return null}
+}
+async function lookupInfo(title,kind){
+  let info=null;
+  if(kind==="serie")info=await lookupTVmaze(title);
+  if(!info||!info.posterUrl){
+    const w=await lookupWiki(title,kind);
+    if(w)info=info?{posterUrl:info.posterUrl||w.posterUrl,year:info.year||w.year,
+      genre:info.genre||w.genre,synopsis:info.synopsis||w.synopsis,foundTitle:info.foundTitle}:w;
+  }
+  return info;
+}
+function openAdd(){
+  pendingInfo=null;pendingTitle="";
+  if(owner!=="todos")addOwner=owner;
+  const m=document.getElementById("addmodal");
+  m.innerHTML='<div class="sheet"><h2>➕ Adicionar à locadora</h2>'+
+    '<p class="hint">Escreve o nome do filme ou série, escolhe de quem é a lista e eu busco a capa e as informações pra você conferir antes de salvar.</p>'+
+    '<label>Nome do filme ou série</label>'+
+    '<input type="text" id="addTitle" placeholder="Ex.: Logan" autocomplete="off">'+
+    '<label>Lista de</label><div class="seg" id="addOwners">'+
+    ["angelo","katty","cristina"].map(o=>'<button data-o="'+o+'" class="'+(addOwner===o?"on":"")+'" onclick="setAddOwner(\''+o+'\')">'+OWNERS[o]+'</button>').join("")+'</div>'+
+    '<label>Tipo</label><div class="seg" id="addKinds">'+
+    [["filme","🎬 Filme"],["serie","📺 Série"]].map(([k,l])=>'<button data-k="'+k+'" class="'+(addKind===k?"on":"")+'" onclick="setAddKind(\''+k+'\')">'+l+'</button>').join("")+'</div>'+
+    '<div id="addResult"></div>'+
+    '<div class="actions">'+
+    '<button class="btn red" id="addSearch" onclick="searchAdd()">🔎 Buscar capa e informações</button>'+
+    '<button class="btn ghost" onclick="closeAdd()">Cancelar</button>'+
+    '</div></div>';
+  m.classList.add("open");
+  m.onclick=e=>{if(e.target===m)closeAdd()};
+  setTimeout(()=>{const i=document.getElementById("addTitle");if(i)i.focus()},60);
+}
+function closeAdd(){const m=document.getElementById("addmodal");m.classList.remove("open");m.innerHTML=""}
+function setAddOwner(o){addOwner=o;document.querySelectorAll("#addOwners button").forEach(b=>b.classList.toggle("on",b.dataset.o===o))}
+function setAddKind(k){addKind=k;document.querySelectorAll("#addKinds button").forEach(b=>b.classList.toggle("on",b.dataset.k===k))}
+async function searchAdd(){
+  const title=document.getElementById("addTitle").value.trim();
+  const box=document.getElementById("addResult"),btn=document.getElementById("addSearch");
+  if(!title){toast("Escreve o nome do título 😉");return}
+  const dup=TITLES.find(t=>dupKey(t)===normTitle(title)+"|"+addOwner);
+  if(dup){
+    box.innerHTML='<div class="warn">⚠️ <b>'+esc(dup.title)+'</b> já está na lista de '+OWNERS[addOwner]+'. Não precisa adicionar de novo.</div>'+
+      '<div class="actions"><button class="btn ghost" onclick="closeAdd();openDetail(\''+esc(String(dup.id))+'\')">Ver o título que já existe</button></div>';
+    return;
+  }
+  btn.disabled=true;btn.textContent="🔎 Buscando capa e informações…";
+  box.innerHTML="";
+  pendingTitle=title;
+  pendingInfo=await lookupInfo(title,addKind);
+  btn.disabled=false;btn.textContent="🔎 Buscar de novo";
+  const info=pendingInfo;
+  const preview=info?
+    '<div class="preview"><div class="pp">'+(info.posterUrl?'<img src="'+esc(info.posterUrl)+'" alt="">':phHTML(title))+'</div>'+
+    '<div><b>'+esc(title)+'</b><div class="pm">'+(info.year?info.year+" · ":"")+(addKind==="serie"?"📺 Série":"🎬 Filme")+(info.genre?" · "+esc(info.genre):"")+'<br>Lista de '+OWNERS[addOwner]+'</div>'+
+    (info.synopsis?'<p>'+esc(info.synopsis)+'</p>':'<p style="color:var(--mut)">Sem sinopse encontrada.</p>')+'</div></div>'
+    :'<div class="warn">Não achei capa confiável pra <b>'+esc(title)+'</b> — pode ser nome diferente ou título novo demais. Dá pra salvar mesmo assim, com capa provisória, e a capa entra depois.</div>';
+  box.innerHTML=preview+
+    '<div class="actions"><button class="btn red" id="addSave" onclick="saveAdd()">✅ Salvar na lista de '+OWNERS[addOwner]+'</button></div>';
+}
+async function saveAdd(){
+  const title=pendingTitle||document.getElementById("addTitle").value.trim();
+  if(!title)return;
+  if(TITLES.some(t=>dupKey(t)===normTitle(title)+"|"+addOwner)){toast("Já está nessa lista 😉");return}
+  const btn=document.getElementById("addSave");
+  if(btn){btn.disabled=true;btn.textContent="Salvando…"}
+  const info=pendingInfo||{};
+  const t={id:"m-"+Date.now().toString(36),title:title,kind:addKind,owner:addOwner,source:"manual",
+    status:"quero",year:info.year||null,genre:info.genre||null,synopsis:info.synopsis||null,
+    rating:null,posterUrl:info.posterUrl||null,createdAt:new Date().toISOString()};
+  TITLES.push(t);
+  localManuais.push(t);saveManuais();
+  const synced=await pushManual(t);
+  owner=addOwner;tab="quero";kind="todos";query="";
+  const q=document.getElementById("q");if(q)q.value="";
+  closeAdd();render();
+  toast(synced?"✅ Salvo e sincronizado: "+title:"📱 Salvo neste aparelho: "+title);
+  if(!synced)setSync("📱 status neste aparelho");
+}
+document.getElementById("fab").addEventListener("click",openAdd);
 boot();
 </script>
 </body>

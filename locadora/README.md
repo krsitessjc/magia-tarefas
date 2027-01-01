@@ -19,6 +19,20 @@ instalar APK novo (igual Magia & Tarefas e Mercado de Casa).
   devolve as marcações pro Space. Sem a tabela, o app mostra
   "📱 status neste aparelho" e nada quebra.
 
+- Botão **+** (adicionar manual): nome + dono (Angelo/Katty/Cristina) +
+  tipo (filme/série). Ao buscar, o próprio app procura capa e informações
+  na hora — TVmaze pra série, Wikipedia PT pra filme, só com casamento de
+  título confiável; ambíguo salva sem capa (placeholder) em vez de capa
+  errada — e mostra a prévia pra confirmar. Título que já existe na lista
+  da pessoa não duplica (o app avisa). O manual é gravado na tabela
+  Supabase `locadora_manuais` (projeto mercado-de-casa; criar uma vez com
+  `supabase-locadora-manuais.sql`) e aparece em qualquer aparelho; sem a
+  tabela, fica guardado no aparelho ("salvo neste aparelho") e sobe
+  sozinho na próxima abertura depois que a tabela existir. Na varredura
+  de sexta, os manuais novos são importados pro Space Muse
+  (`addtitle`, source manual) e entram no `titles.json` publicado via
+  `sincronizar-locadora.py`, sem duplicar.
+
 Hospedagem temporária: pasta `locadora/` do repositório magia-tarefas
 (GitHub Pages já ativo), porque o conector do GitHub não cria repositório
 novo. Quando existir o repositório próprio `locadora-dos-salvos` com Pages
