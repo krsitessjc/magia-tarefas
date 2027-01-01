@@ -38,3 +38,10 @@ Hospedagem temporária: pasta `locadora/` do repositório magia-tarefas
 novo. Quando existir o repositório próprio `locadora-dos-salvos` com Pages
 ativo, mover esta pasta pra raiz dele e trocar a URL no APK numa v1.2 —
 a página antiga pode redirecionar.
+
+Capas (01/01/2027): as 203 capas são recortes dos prints do CineVS que o
+Angelo enviou (JPGs fonte em `capas/`, embutidas como data URI no
+`titles.json` porque o conector GitHub só publica texto). Auditoria achou
+55 capas erradas de 169 buscadas na internet (ex.: Sobrenatural com capa
+do Drácula), por isso capa existente nunca é substituída por busca
+automática; busca só pra título novo sem capa, marcada `posterReview`.
